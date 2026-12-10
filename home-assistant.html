@@ -130,13 +130,23 @@
   <tr><th>Type</th><th>Entities</th></tr>
   <tr><td>Thermostat</td><td>On/off, target temperature (14 to 28 °C), mode (manual, auto, comfort), heating power (30 to 100 %)</td></tr>
   <tr><td>Fans</td><td>MultiAir 1 and 2: on/off, auto or speeds 1 to 5, convection trim. Created for the <a href="compatibility.html">models sold with MultiAir</a>; for another equipped stove, tick "My stove has MultiAir" in the integration's <b>Configure</b> dialog (since version 2.8)</td></tr>
-  <tr><td>Switches</td><td>Weekly heating schedule, frost protection, eco mode (for the stoves that have one)</td></tr>
+  <tr><td>Switches</td><td>Power (on/off, as the thermostat does), weekly heating schedule, frost protection, eco mode (for the stoves that have one)</td></tr>
   <tr><td>Heating schedule</td><td>A button that copies a Home Assistant schedule to the stove; a start and an end time for each slot, disabled by default (14 entities instead of 28 on a stove with firmware 2.25, which takes one range a day)</td></tr>
-  <tr><td>Numbers</td><td>Setback temperature, frost protection temperature, room sensor calibration, baking oven temperature (DOMO BACK)</td></tr>
-  <tr><td>Sensors</td><td>Room, combustion chamber and mainboard temperatures, pellets consumed, running hours, service countdown, actual heating power, fan and auger speeds, stove state, Wi-Fi signal, air flaps</td></tr>
-  <tr><td>Diagnostics</td><td>Link with the stove, combustion active, stove error, hopper lid, eco mode possible, error and warning codes</td></tr>
+  <tr><td>Numbers</td><td>Heating power, setback temperature, frost protection temperature, room sensor calibration, thermostat power level (1 to 4, firmware 2.25, 2.28 and 2.29, bridge firmware 5.4 or later), baking oven temperature (DOMO BACK)</td></tr>
+  <tr><td>Sensors</td><td>Room, target, combustion chamber and mainboard temperatures, pellets consumed, running hours, split log operating time (combined stoves), service countdown, actual heating power, fan and auger speeds, stove state, Wi-Fi signal, air flaps, insertion motor and its current (stoves that report them)</td></tr>
+  <tr><td>Diagnostics</td><td>Link with the stove, combustion active, stove error, hopper lid, external request, eco mode possible, ignitions, on/off cycles, error and warning codes</td></tr>
+  <tr><td>Update</td><td>Firmware: the bridge firmware installed and the latest release, which can be installed from Home Assistant (see <a href="#firmware-update">below</a>)</td></tr>
 </table>
 </div>
+
+<h2 id="firmware-update">Firmware update</h2>
+<p>The <b>Firmware</b> entity shows the firmware installed on the bridge and the latest published release, and appears in <b>Settings &gt; Updates</b> when a newer one exists. Its <b>Install</b> button downloads the release, checks its signature and checksum, and sends it to the bridge over Wi-Fi.</p>
+<ul>
+  <li>The bridge must be able to open a TCP connection back to Home Assistant (check the firewall if the bridge is on another network).</li>
+  <li>If you set an update password with the installer, enter it in the integration's <b>Configure</b> dialog, under "Wireless update password".</li>
+  <li>The installation is refused unless the stove is off, because the bridge restarts.</li>
+  <li>A bridge whose update slot is too small for the new firmware needs one USB installation with the <a href="download.html">installer</a> first; the error message says so.</li>
+</ul>
 
 <h2 id="card">Dashboard card</h2>
 <p><a href="https://github.com/homeassistant-fr-ecosystem/open-firenet-card">Open Firenet Card</a> is a Lovelace card made by Sylvain Guernion (<a href="https://github.com/sguernion">@sguernion</a>), not by the Open Firenet project. It shows the state of the stove, the temperatures and the consumption in one card, and can also send commands to the stove. To install it, add its repository to HACS as a custom repository with the category <b>Dashboard</b>.</p>
@@ -149,7 +159,7 @@
   <li>In Home Assistant, open <b>Settings &gt; Devices &amp; services &gt; Helpers</b> and press <b>Create helper</b>.</li>
   <li>Choose <b>Schedule</b> and give it a name, for example "Stove".</li>
   <li>On the weekly grid, drag on a day to draw a time range. Click a range to set its exact start and end, or to delete it.</li>
-  <li>Draw at most <b>two ranges per day</b>, which is what the stove can hold. A day left empty means no heating range that day.</li>
+  <li>Draw at most <b>two ranges per day</b> (one on firmware 2.25), which is what the stove can hold. A day left empty means no heating range that day.</li>
 </ol>
 
 <h3>2. Tell the integration which schedule to use</h3>
@@ -175,7 +185,7 @@
 
 <h3>Good to know</h3>
 <ul>
-  <li><b>More than two ranges in a day:</b> the copy is refused with a message naming the day, and nothing is sent to the stove.</li>
+  <li><b>More than two ranges in a day</b> (more than one on firmware 2.25): the copy is refused with a message naming the day, and nothing is sent to the stove.</li>
   <li><b>A range that ends at midnight</b> is sent as ending at 23:59.</li>
   <li><b>To clear the stove's schedule:</b> empty the grid and press the button.</li>
   <li><b>The Home Assistant schedule itself switches nothing.</b> It only serves as the drawing board; its own on/off state is not used.</li>

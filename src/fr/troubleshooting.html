@@ -1,4 +1,4 @@
-<!-- source: 1d30c65e3242 -->
+<!-- source: 9f0d1763ad9d -->
 <!-- title: Dépannage - Open Firenet -->
 <!-- description: Que vérifier quand la clé Open Firenet ne se relie pas au poêle, n'est pas joignable ou qu'une mise à jour échoue, et comment signaler un problème. -->
 <h1>Dépannage</h1>
@@ -32,6 +32,11 @@
 </details>
 
 <details>
+  <summary>Firmware 2.28 ou 2.29 : pas d'icône Wi-Fi sur l'écran du poêle, ou les commandes échouent après que le poêle a réinitialisé sa liaison</summary>
+  <p>Avant le firmware 5.4.0 de la clé, la clé n'envoyait son état Wi-Fi au poêle (l'icône Wi-Fi sur l'écran du poêle) qu'une seule fois, et seulement quand elle obtenait son adresse après l'établissement de la liaison avec le poêle. Et quand le poêle réinitialisait sa liaison alors que la clé restait alimentée, les commandes pouvaient échouer jusqu'au redémarrage de la clé. Mettez la clé à jour vers le firmware 5.4.0 ou plus récent.</p>
+</details>
+
+<details>
   <summary>La page indique « En attente du poêle » et les valeurs sont grisées</summary>
   <p>La clé n'a encore reçu aucune donnée du poêle. Juste après la mise sous tension, c'est normal pendant quelques secondes. Si cela dure, lisez le bandeau au-dessus.</p>
 </details>
@@ -48,9 +53,9 @@
 
 <details>
   <summary>La page indique « La clé ne répond pas sous ce nom »</summary>
-  <p>Depuis le firmware 4.0, la clé ne répond qu'à son adresse IP et à <code>open-firenet.local</code>. Si vous l'ouvrez sous un autre nom, par exemple celui que lui donne votre box (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) ou un domaine à vous, sa page affiche ce message avec un lien vers son adresse IP.</p>
+  <p>Depuis le firmware 4.0, la clé ne répond qu'à son adresse IP, à un nom sans point (<code>open-firenet</code>), à un nom en <code>.local</code> comme <code>open-firenet.local</code>, et aux noms ajoutés sur sa page. Si vous l'ouvrez sous un autre nom, par exemple celui que lui donne votre box (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) ou un domaine à vous, sa page affiche ce message avec un lien vers son adresse IP.</p>
   <ul>
-    <li>Suivez le lien, ouvrez l'onglet Bridge, Réseau, section « Accès à la page », et ajoutez le nom que vous utilisez (un par ligne, 8 au plus). Elle répond alors aussi sous ce nom, immédiatement.</li>
+    <li>Suivez le lien, ouvrez l'onglet Clé, Réseau, section « Accès à la page », et ajoutez le nom que vous utilisez (un par ligne, 8 au plus). Elle répond alors aussi sous ce nom, immédiatement.</li>
     <li>Un nom doit contenir un point. Ajouter <code>example.org</code> accepte aussi <code>stove.example.org</code>.</li>
   </ul>
   <p>C'est ce qui empêche une page d'un autre site, ouverte dans un navigateur de votre réseau, de lire ou de commander la clé.</p>
@@ -64,8 +69,13 @@
 </details>
 
 <details>
+  <summary>Ethernet filaire : la clé n'obtient pas d'adresse</summary>
+  <p>En mode Ethernet (carte Waveshare ESP32-S3-ETH), quand le câble n'obtient pas d'adresse en 20 secondes, la clé ouvre le réseau <code>Open-Firenet-Setup</code>. Connectez-vous-y pour ouvrir la page à <code>http://192.168.4.1</code>, puis vérifiez le câble ou repassez en Wi-Fi avec le réglage Connexion dans Clé &gt; Réseau. Ce réseau se ferme tout seul dès que l'Ethernet obtient une adresse. Enregistrer un réseau Wi-Fi depuis la page ou l'installeur repasse aussi en Wi-Fi.</p>
+</details>
+
+<details>
   <summary>La clé perd souvent le Wi-Fi, ou sa page met du temps à répondre</summary>
-  <p>Depuis le firmware 4.0, l'onglet Bridge a un interrupteur « Économie d'énergie Wi-Fi » (sous Réseau). Il est activé par défaut : la clé chauffe moins et consomme moins, et une réponse peut attendre jusqu'à un quart de seconde. Désactivez-le si la clé perd souvent le Wi-Fi ou si vous voulez qu'elle réponde plus vite ; le changement s'applique immédiatement.</p>
+  <p>Depuis le firmware 4.0, l'onglet Clé a un interrupteur « Économie d'énergie Wi-Fi » (sous Réseau). Il est activé par défaut : la clé chauffe moins et consomme moins, et une réponse peut attendre jusqu'à un quart de seconde. Désactivez-le si la clé perd souvent le Wi-Fi ou si vous voulez qu'elle réponde plus vite ; le changement s'applique immédiatement.</p>
   <p>La carte « État de la clé » de l'onglet Diagnostic compte les déconnexions Wi-Fi depuis le dernier démarrage, ce qui permet de voir si le changement aide.</p>
 </details>
 
@@ -79,6 +89,11 @@
     <li><b>macOS :</b> ouvrez <b>Réglages Système &gt; Confidentialité et sécurité</b> et cliquez sur <b>Ouvrir quand même</b> à côté du nom de l'installeur.</li>
   </ul>
   <p>Ne le téléchargez que depuis la <a href="https://github.com/openfirenet/open-firenet-installer/releases">page des versions</a>. Pour être sûr du fichier, comparez son SHA-256 avec le fichier <code>SHA256SUMS</code> publié au même endroit.</p>
+</details>
+
+<details>
+  <summary>Linux : l'installeur ne démarre pas, avec « GLIBC_2.43 not found » ou « Illegal instruction »</summary>
+  <p>Les installeurs antérieurs à 1.14.1 ne démarraient pas sur les systèmes de plus de quelques mois, comme Linux Mint 22 ou Ubuntu 24.04 (« GLIBC_2.43 not found »), et plantaient avec « Illegal instruction » sur les processeurs d'avant 2013 environ dès qu'ils se connectaient à GitHub. Téléchargez l'installeur 1.14.1 ou plus récent depuis la <a href="download.html">page de téléchargement</a>. Il faut Ubuntu 22.04, Debian 12, Linux Mint 21 ou plus récent.</p>
 </details>
 
 <details>
@@ -154,7 +169,7 @@
 
 <details>
   <summary>Le badge MQTT indique « Refusé : utilisateur ou mot de passe incorrect »</summary>
-  <p>Le broker a rejeté la clé. Saisissez de nouveau le mot de passe dans l'onglet Bridge et enregistrez : le champ est vide exprès, et affiche « Inchangé » une fois un mot de passe enregistré.</p>
+  <p>Le broker a rejeté la clé. Saisissez de nouveau le mot de passe dans l'onglet Clé et enregistrez : le champ est vide exprès, et affiche « Inchangé » une fois un mot de passe enregistré.</p>
 </details>
 
 <details>
@@ -174,7 +189,7 @@
 
 <details>
   <summary>Le poêle apparaît deux fois dans Home Assistant</summary>
-  <p>L'intégration Open Firenet et la découverte MQTT sont toutes deux actives. Gardez-en une : décochez « Découverte Home Assistant » dans l'onglet MQTT de la page Bridge (ses entités sont alors supprimées), ou supprimez l'intégration.</p>
+  <p>L'intégration Open Firenet et la découverte MQTT sont toutes deux actives. Gardez-en une : décochez « Découverte Home Assistant » dans l'onglet MQTT de la page Clé (ses entités sont alors supprimées), ou supprimez l'intégration.</p>
 </details>
 
 <details>

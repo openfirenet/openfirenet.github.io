@@ -128,20 +128,20 @@
     <table>
       <tr><th>System</th><th>File</th></tr>
       <tr><td>Windows</td><td><code>open-firenet-installer-windows-x86_64.exe</code></td></tr>
-      <tr><td>macOS (Apple Silicon)</td><td><code>open-firenet-installer-macos-arm64</code></td></tr>
-      <tr><td>macOS (Intel)</td><td><code>open-firenet-installer-macos-x86_64</code></td></tr>
-      <tr><td>Linux</td><td><code>open-firenet-installer-linux-x86_64.AppImage</code> or the <code>.deb</code> package</td></tr>
+      <tr><td>macOS (Apple Silicon)</td><td><code>open-firenet-installer-macos-arm64.dmg</code></td></tr>
+      <tr><td>macOS (Intel)</td><td><code>open-firenet-installer-macos-x86_64.dmg</code></td></tr>
+      <tr><td>Linux</td><td><code>open-firenet-installer-linux-x86_64.AppImage</code>, or <code>open-firenet-installer-linux-amd64.deb</code> for Debian, Ubuntu and Mint</td></tr>
     </table>
     </div>
     <div class="note">
       <p><b>Your computer may warn you at the first start.</b> The installer is not signed with a paid publisher certificate, so Windows and macOS do not know it. This is expected.</p>
       <ul>
         <li><b>Windows:</b> a blue screen "Windows protected your PC" (Microsoft Defender SmartScreen). Click <b>More info</b>, then <b>Run anyway</b>.</li>
-        <li><b>macOS:</b> the file is a plain program. In the Terminal, make it executable with <code>chmod +x</code> followed by its name, then start it. If macOS says it cannot be opened or that its developer cannot be verified, open <b>System Settings &gt; Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
+        <li><b>macOS:</b> open the <code>.dmg</code> file and drag <b>Open Firenet Installer</b> into <b>Applications</b>. If macOS says it cannot be opened or that its developer cannot be verified, open <b>System Settings &gt; Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
       </ul>
       <p>To check that the file is the genuine one, compare its SHA-256 with the <code>SHA256SUMS</code> file published with each release.</p>
     </div>
-    <p>On Linux, your user must be in the <code>dialout</code> (or <code>uucp</code>) group to access USB serial ports. If the board is not found, hold its BOOT button while plugging it in.</p>
+    <p>On Linux, the installer needs Ubuntu 22.04, Debian 12, Linux Mint 21 or later. Make the AppImage executable, in its properties or with <code>chmod +x open-firenet-installer-linux-x86_64.AppImage</code>, then start it; or install the <code>.deb</code> package. Your user must be in the <code>dialout</code> (or <code>uucp</code>) group to access USB serial ports. If the board is not found, hold its BOOT button while plugging it in.</p>
   </li>
   <li>
     <h3>Connect the bridge to your Wi-Fi</h3>
@@ -158,7 +158,7 @@
   <li>
     <h3>Plug it into the stove</h3>
     <p>Connect the board's native USB port to the stove's USB socket, then switch the stove off and on at the mains. After about a minute, open <code>http://open-firenet.local</code> (or the address shown by the installer's Network Scan tab).</p>
-    <p>The page shows your stove model and its state. It has three tabs: <b>Stove</b> (the dashboard and controls), <b>Bridge</b> (Wi-Fi, MQTT, restart) and <b>Diagnostics</b> (link with the stove, log, all values). If a banner says the bridge is not connected to the stove, see <a href="troubleshooting.html">Troubleshooting</a>.</p>
+    <p>The page shows your stove model and its state. It has three tabs: <b>Stove</b> (the dashboard and controls), <b>Bridge</b> (with its own tabs: Network, MQTT, System, Screen) and <b>Diagnostics</b> (link with the stove, log, all values). If a banner says the bridge is not connected to the stove, see <a href="troubleshooting.html">Troubleshooting</a>.</p>
   </li>
 </ol>
 

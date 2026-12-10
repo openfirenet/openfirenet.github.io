@@ -116,25 +116,25 @@
     <td><b>2.29</b><br>z. B. DOMO, DOMO BACK, PRIMO MULTIAIR, SUMO</td>
     <td><span class="badge ok">Kompatibel</span></td>
     <td>Alle Werte und Einstellungen</td>
-    <td>Vollständig: Ein/Aus, Betriebsart, Leistung, Temperatur, Heizplan, Frostschutz, Raumfühler-Kalibrierung, MultiAir-Gebläse, Backfach (DOMO BACK)</td>
+    <td>Vollständig: Ein/Aus, Betriebsart, Leistung, Temperatur, Heizplan, Frostschutz, Raumfühler-Kalibrierung, Leistungsstufe des Thermostats (Stick-Firmware 5.4 oder neuer), MultiAir-Gebläse, Backfach (DOMO BACK)</td>
   </tr>
   <tr>
     <td><b>2.28</b><br>z. B. LIVO, INDUO II, SONO</td>
     <td><span class="badge ok">Kompatibel</span></td>
     <td>Alle Werte und Einstellungen</td>
-    <td>Ein/Aus, Betriebsart, Leistung, Temperatur, Heizplan, Frostschutz, Raumfühler-Kalibrierung, MultiAir-Gebläse</td>
+    <td>Ein/Aus, Betriebsart, Leistung, Temperatur, Heizplan, Frostschutz, Raumfühler-Kalibrierung, Leistungsstufe des Thermostats (Stick-Firmware 5.4 oder neuer), MultiAir-Gebläse</td>
   </tr>
   <tr>
-    <td><b>2.26 / 2.27</b><br>z. B. INDUO, LIVO</td>
+    <td><b>2.26 / 2.27</b><br>z. B. INDUO</td>
     <td><span class="badge ok">Kompatibel</span></td>
     <td>Alle Werte und Einstellungen</td>
     <td>Ein/Aus, Betriebsart, Leistung, Temperatur, Heizplan, Frostschutz, Raumfühler-Kalibrierung</td>
   </tr>
   <tr>
     <td><b>2.25</b><br>z. B. SUMO</td>
-    <td><span class="badge partial">Teilweise</span></td>
-    <td>Status, Temperaturen, Eingänge und Einstellungen; Ofenmodell, Firmware-Version und Zähler ab Stick-Firmware 5.3. Raumtemperatur in ganzen Gradstufen</td>
-    <td>Betriebsart, manuelle Leistung, Solltemperatur, Absenktemperatur, Frostschutz ein/aus, Zündung, Ausschalten und Wochen-Heizplan mit <b>einem Zeitfenster pro Tag</b> (an echten Öfen getestet). <b>Noch nicht am Ofen getestet:</b> Frostschutz-Temperatur, Leistungsstufe des Thermostats. Erfordert Stick-Firmware 4.9 oder neuer. Diagnose-Datei bei Tests gerne einsenden.</td>
+    <td><span class="badge ok">Kompatibel</span></td>
+    <td>Status, Temperaturen, Eingänge und Einstellungen; Ofenmodell, Firmware-Version und Zähler ab Stick-Firmware 5.3; Namen der Ofenfehler, Warnungen und externe Anforderung ab Stick-Firmware 5.4. Raumtemperatur in ganzen Gradstufen</td>
+    <td>Betriebsart, manuelle Leistung, Solltemperatur, Absenktemperatur, Frostschutz ein/aus, Zündung, Ausschalten und Wochen-Heizplan mit <b>einem Zeitfenster pro Tag</b> (ohne Schalter pro Tag), an Öfen ausprobiert. <b>Noch nicht an einem Ofen ausprobiert:</b> Frostschutz-Temperatur, Leistungsstufe des Thermostats. Kein MultiAir. Erfordert Stick-Firmware 4.9 oder neuer. Bisher wenige Rückmeldungen: Wenn Sie es ausprobieren, senden Sie bitte die Diagnosedatei.</td>
   </tr>
   <tr>
     <td><b>Älter als 2.25</b></td>
@@ -149,7 +149,7 @@
 </div>
 
 <h2>Erster Start</h2>
-<p>Beim ersten Start an einem Ofen testet der Stick nacheinander die drei Protokollvarianten und speichert diejenige, auf die der Ofen antwortet. Das dauert etwa sechs Sekunden; danach startet er künftig direkt mit der richtigen Variante. Es ist keine manuelle Konfiguration nötig.</p>
+<p>Beim ersten Start an einem Ofen probiert der Stick nacheinander die Protokollvarianten aus (drei Textvarianten und die numerischen Codes der Firmware 2.25) und speichert diejenige, auf die der Ofen antwortet. Das dauert etwa sechs Sekunden; danach startet er künftig direkt mit der richtigen Variante. Es ist keine manuelle Konfiguration nötig.</p>
 
 <h2>MultiAir-Gebläse</h2>
 <p>Die MultiAir-Bedienelemente erscheinen auf der Seite, wenn der Ofen sich als eines dieser Modelle meldet:</p>
@@ -190,15 +190,15 @@
 <p>Der Ofen meldet in den Diagnosedaten, ob er auf RIKA oder ANIMO eingestellt ist (Sensor <code>fabNumber</code>: 1 für RIKA, 2 für ANIMO).</p>
 
 <h2>Hardwareanforderungen</h2>
-<p>Die Firmware ist auf dem ESP32-S3 getestet. Das Board muss den nativen USB-Port des Chips (USB OTG) herausführen: Der Ofen fungiert als USB-Host und der Stick als serielles USB-Gerät (CDC-ACM).</p>
+<p>Die Firmware ist ausschließlich für den ESP32-S3 ausgelegt. Das Board muss den nativen USB-Port des Chips (USB OTG) herausführen: Der Ofen fungiert als USB-Host und der Stick als serielles USB-Gerät (CDC-ACM).</p>
 <ul>
   <li>ESP32-S3 mit nativem USB: Funktioniert einwandfrei.</li>
-  <li>ESP32-S2: Besitzt ebenfalls nativen USB und könnte funktionieren; ungetestet.</li>
+  <li>ESP32-S2: Funktioniert nicht, die Firmware ist ausschließlich für den S3 ausgelegt.</li>
   <li>Klassischer ESP32, ESP32-C3 und Boards mit reinem UART-Brückenchip: Funktionieren prinzipbedingt nicht.</li>
 </ul>
 
 <h2>Berichten Sie von Ihrem Ofen</h2>
-<p>Falls Ihr Ofen oder Ihre Firmware-Version nicht aufgeführt ist oder sich abweichend verhält, erstellen Sie ein <a href="https://github.com/openfirenet/open-firenet/issues">Issue</a> mit Modell, Firmware-Version, Protokoll (Reiter Diagnose) und der Ausgabe von <code>http://open-firenet.local/api/state</code>.</p>
+<p>Falls Ihr Ofen oder Ihre Firmware-Version nicht aufgeführt ist oder sich abweichend verhält, erstellen Sie ein <a href="https://github.com/openfirenet/open-firenet/issues">Issue</a> mit Modell, Firmware-Version, Diagnosedatei (Reiter <b>Diagnose</b>, <b>Diagnosedatei</b>) und der Ausgabe von <code>http://open-firenet.local/api/state</code>.</p>
 </main>
 <footer class="site-footer">
   <div class="inner">

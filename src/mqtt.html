@@ -23,8 +23,8 @@
 <table>
   <tr><th>Topic</th><th>Content</th></tr>
   <tr><td><code>openfirenet/availability</code></td><td><code>online</code> or <code>offline</code>. The broker sets it to <code>offline</code> by itself when the bridge disappears.</td></tr>
-  <tr><td><code>openfirenet/state</code></td><td>One JSON message with the <code>device</code>, <code>stove</code>, <code>sensors</code> and <code>controls</code> objects, same names and units as the <a href="api.html">REST API</a>. Sent when something changes, at most every 5 seconds and at least every minute.</td></tr>
-  <tr><td><code>openfirenet/&lt;section&gt;/&lt;name&gt;</code></td><td>The same values, one per topic, for systems that prefer plain values: <code>openfirenet/sensors/room_temperature</code>, <code>openfirenet/stove/state</code>, <code>openfirenet/controls/on</code>...</td></tr>
+  <tr><td><code>openfirenet/state</code></td><td>One JSON message with the <code>device</code>, <code>health</code>, <code>stove</code>, <code>sensors</code>, <code>controls</code> and <code>schedule</code> objects, same names and units as the <a href="api.html">REST API</a>. Sent when something changes, at most every 5 seconds and at least every minute.</td></tr>
+  <tr><td><code>openfirenet/&lt;section&gt;/&lt;name&gt;</code></td><td>The same values, one per topic, for systems that prefer plain values: <code>openfirenet/sensors/room_temperature</code>, <code>openfirenet/stove/state</code>, <code>openfirenet/controls/on</code>, <code>openfirenet/schedule/heatTimeMon1</code>...</td></tr>
 </table>
 </div>
 <p>Everything is published with the retain flag, so a client gets the current values as soon as it subscribes. <code>openfirenet/device/connected</code> tells whether the bridge is linked to the stove; until it is, only the <code>device</code> and <code>health</code> values are published.</p>
@@ -42,6 +42,7 @@
 </table>
 </div>
 <p>The other settings of the <a href="api.html">REST API</a> (frost protection, MultiAir fans, schedule...) are accepted the same way, under the same names.</p>
+<p>Since firmware 4.4, the 14 slots of the weekly schedule are published under <code>openfirenet/schedule/heatTimeMon1</code> to <code>openfirenet/schedule/heatTimeSun2</code>, and written under the same names (<code>openfirenet/set/heatTimeMon1</code>...). A slot is one number: start <code>HHMM</code> times 10000, plus end <code>HHMM</code>; <code>6000800</code> is 06:00 to 08:00, <code>0</code> an empty slot. On firmware 2.25 only the first slot of a day is used.</p>
 <pre><code># 21 °C, with the Mosquitto command line client
 mosquitto_pub -h 192.168.1.10 -u myuser -P mypassword \
   -t openfirenet/set/target_temperature -m 21
@@ -59,11 +60,12 @@ mosquitto_sub -h 192.168.1.10 -u myuser -P mypassword -t 'openfirenet/#' -v</cod
   <li>a thermostat: on / off, target temperature, and the manual / auto / comfort modes as presets;</li>
   <li>the heating power, the setback and frost protection temperatures, the room sensor calibration;</li>
   <li>switches for the heating schedule, frost protection and eco mode;</li>
-  <li>the sensors: temperatures, pellets burned, service countdown, state, error and warning codes.</li>
+  <li>the sensors: temperatures, actual heating power, fan and auger speeds, air flaps and their target, pellets burned, pellet operating hours, split log operating time, service countdown, ignitions, on / off cycles, state, error and warning codes;</li>
+  <li>binary sensors: combustion active, stove error, external request, and connected (whether the bridge is linked to the stove).</li>
 </ul>
 <p>Home Assistant needs its MQTT integration connected to the same broker. Unticking the option removes the entities.</p>
 <div class="note">
-  <p><b>Use one or the other.</b> If you already use the <a href="home-assistant.html">Open Firenet integration</a>, leave discovery off: you would get the stove twice. The integration remains the most complete way: it also has the MultiAir fans, the weekly schedule (copied from a Home Assistant schedule) and the external temperature sensor. Over MQTT the slots can be written but are not published.</p>
+  <p><b>Use one or the other.</b> If you already use the <a href="home-assistant.html">Open Firenet integration</a>, leave discovery off: you would get the stove twice. The integration remains the most complete way: it also has the MultiAir fans, the weekly schedule (copied from a Home Assistant schedule) and the external temperature sensor. Discovery creates no entity for the schedule slots: they are only published and written on their own topics.</p>
 </div>
 
 <h2 id="tls">Encrypted connection (TLS)</h2>

@@ -1,4 +1,4 @@
-<!-- source: d6358ed95530 -->
+<!-- source: 4f53cc40d0af -->
 <!-- title: MQTT - Open Firenet -->
 <!-- description: Publier l'état d'un poêle à granulés RIKA sur un broker MQTT et le piloter depuis Jeedom, openHAB, Node-RED, Domoticz ou tout client MQTT. -->
 <h1>MQTT</h1>
@@ -10,12 +10,12 @@
 
 <h2>Le configurer</h2>
 <ol>
-  <li>Ouvrez la page de la clé et allez dans l'onglet <b>Bridge</b> (<code>http://open-firenet.local/#bridge</code>), puis dans son onglet <b>MQTT</b>.</li>
+  <li>Ouvrez la page de la clé et allez dans l'onglet <b>Clé</b> (<code>http://open-firenet.local/#bridge</code>), puis dans son onglet <b>MQTT</b>.</li>
   <li>Saisissez l'<b>Adresse du broker</b> et le <b>Port</b> (1883 par défaut), ainsi que l'utilisateur et le mot de passe si votre broker les demande.</li>
   <li>Cochez <b>Activer MQTT</b> et enregistrez. Le badge passe à « Connecté » en quelques secondes.</li>
 </ol>
 <figure>
-  <img class="shot" src="assets/img/ui-desktop-bridge-mqtt.png" alt="Onglet Bridge, réglages MQTT" width="760">
+  <img class="shot" src="assets/img/ui-desktop-bridge-mqtt.png" alt="Onglet Clé, réglages MQTT" width="760">
 </figure>
 
 <h2>Ce que la clé publie</h2>
@@ -24,8 +24,8 @@
 <table>
   <tr><th>Topic</th><th>Contenu</th></tr>
   <tr><td><code>openfirenet/availability</code></td><td><code>online</code> ou <code>offline</code>. Le broker le passe tout seul à <code>offline</code> quand la clé disparaît.</td></tr>
-  <tr><td><code>openfirenet/state</code></td><td>Un message JSON avec les objets <code>device</code>, <code>stove</code>, <code>sensors</code> et <code>controls</code>, avec les mêmes noms et unités que l'<a href="api.html">API REST</a>. Envoyé quand quelque chose change, au plus toutes les 5 secondes et au moins toutes les minutes.</td></tr>
-  <tr><td><code>openfirenet/&lt;section&gt;/&lt;name&gt;</code></td><td>Les mêmes valeurs, une par topic, pour les systèmes qui préfèrent des valeurs simples : <code>openfirenet/sensors/room_temperature</code>, <code>openfirenet/stove/state</code>, <code>openfirenet/controls/on</code>...</td></tr>
+  <tr><td><code>openfirenet/state</code></td><td>Un message JSON avec les objets <code>device</code>, <code>health</code>, <code>stove</code>, <code>sensors</code>, <code>controls</code> et <code>schedule</code>, avec les mêmes noms et unités que l'<a href="api.html">API REST</a>. Envoyé quand quelque chose change, au plus toutes les 5 secondes et au moins toutes les minutes.</td></tr>
+  <tr><td><code>openfirenet/&lt;section&gt;/&lt;name&gt;</code></td><td>Les mêmes valeurs, une par topic, pour les systèmes qui préfèrent des valeurs simples : <code>openfirenet/sensors/room_temperature</code>, <code>openfirenet/stove/state</code>, <code>openfirenet/controls/on</code>, <code>openfirenet/schedule/heatTimeMon1</code>...</td></tr>
 </table>
 </div>
 <p>Tout est publié avec le flag retain, de sorte qu'un client reçoit les valeurs actuelles dès qu'il s'abonne. <code>openfirenet/device/connected</code> indique si la clé est reliée au poêle ; tant qu'elle ne l'est pas, seules les valeurs <code>device</code> et <code>health</code> sont publiées.</p>
@@ -43,6 +43,7 @@
 </table>
 </div>
 <p>Les autres réglages de l'<a href="api.html">API REST</a> (hors-gel, ventilateurs MultiAir, programmation...) sont acceptés de la même façon, sous les mêmes noms.</p>
+<p>Depuis le firmware 4.4, les 14 plages de la programmation hebdomadaire sont publiées sous <code>openfirenet/schedule/heatTimeMon1</code> à <code>openfirenet/schedule/heatTimeSun2</code>, et s'écrivent sous les mêmes noms (<code>openfirenet/set/heatTimeMon1</code>...). Une plage est un seul nombre : début <code>HHMM</code> fois 10000, plus fin <code>HHMM</code> ; <code>6000800</code> va de 06:00 à 08:00, <code>0</code> est une plage vide. En firmware 2.25, seule la première plage de chaque jour est utilisée.</p>
 <pre><code># 21 °C, avec le client en ligne de commande de Mosquitto
 mosquitto_pub -h 192.168.1.10 -u myuser -P mypassword \
   -t openfirenet/set/target_temperature -m 21
@@ -60,11 +61,12 @@ mosquitto_sub -h 192.168.1.10 -u myuser -P mypassword -t 'openfirenet/#' -v</cod
   <li>un thermostat : marche / arrêt, température de consigne, et les modes manuel / auto / confort comme préréglages ;</li>
   <li>la puissance de chauffe, les températures réduite et hors-gel, l'étalonnage de la sonde d'ambiance ;</li>
   <li>des interrupteurs pour la programmation de chauffe, le hors-gel et le mode éco ;</li>
-  <li>les capteurs : températures, granulés consommés, compte à rebours d'entretien, état, codes d'erreur et d'avertissement.</li>
+  <li>les capteurs : températures, puissance de chauffe réelle, vitesses de l'extracteur de fumées et de la vis, volets d'air et leur consigne, granulés consommés, heures de chauffe granulés, heures de chauffe bois, compte à rebours d'entretien, allumages, cycles marche / arrêt, état, codes d'erreur et d'avertissement ;</li>
+  <li>des capteurs binaires : combustion active, erreur poêle, demande externe, et connecté (la clé est reliée au poêle).</li>
 </ul>
 <p>Home Assistant doit avoir son intégration MQTT connectée au même broker. Décocher l'option supprime les entités.</p>
 <div class="note">
-  <p><b>Utilisez l'un ou l'autre.</b> Si vous utilisez déjà l'<a href="home-assistant.html">intégration Open Firenet</a>, laissez la découverte désactivée : vous auriez le poêle en double. L'intégration reste la solution la plus complète : elle a aussi les ventilateurs MultiAir, la programmation hebdomadaire (copiée depuis un planning Home Assistant) et la sonde de température externe. Par MQTT, les plages horaires peuvent être écrites mais ne sont pas publiées.</p>
+  <p><b>Utilisez l'un ou l'autre.</b> Si vous utilisez déjà l'<a href="home-assistant.html">intégration Open Firenet</a>, laissez la découverte désactivée : vous auriez le poêle en double. L'intégration reste la solution la plus complète : elle a aussi les ventilateurs MultiAir, la programmation hebdomadaire (copiée depuis un planning Home Assistant) et la sonde de température externe. La découverte ne crée aucune entité pour les plages horaires : elles sont seulement publiées et écrites sur leurs propres topics.</p>
 </div>
 
 <h2 id="tls">Connexion chiffrée (TLS)</h2>

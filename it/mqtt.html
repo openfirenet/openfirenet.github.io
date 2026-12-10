@@ -121,8 +121,8 @@
 <table>
   <tr><th>Topic</th><th>Contenuto</th></tr>
   <tr><td><code>openfirenet/availability</code></td><td><code>online</code> o <code>offline</code>. Il broker imposta automaticamente <code>offline</code> quando il bridge non è più raggiungibile.</td></tr>
-  <tr><td><code>openfirenet/state</code></td><td>Un unico messaggio JSON contenente gli oggetti <code>device</code>, <code>stove</code>, <code>sensors</code> e <code>controls</code>, con gli stessi nomi e unità dell'<a href="api.html">API REST</a>. Inviato a ogni variazione, al massimo ogni 5 secondi e almeno ogni minuto.</td></tr>
-  <tr><td><code>openfirenet/&lt;section&gt;/&lt;name&gt;</code></td><td>Gli stessi valori inviati singolarmente per topic, per i sistemi che preferiscono valori semplici: <code>openfirenet/sensors/room_temperature</code>, <code>openfirenet/stove/state</code>, <code>openfirenet/controls/on</code>...</td></tr>
+  <tr><td><code>openfirenet/state</code></td><td>Un unico messaggio JSON contenente gli oggetti <code>device</code>, <code>health</code>, <code>stove</code>, <code>sensors</code>, <code>controls</code> e <code>schedule</code>, con gli stessi nomi e unità dell'<a href="api.html">API REST</a>. Inviato a ogni variazione, al massimo ogni 5 secondi e almeno ogni minuto.</td></tr>
+  <tr><td><code>openfirenet/&lt;section&gt;/&lt;name&gt;</code></td><td>Gli stessi valori inviati singolarmente per topic, per i sistemi che preferiscono valori semplici: <code>openfirenet/sensors/room_temperature</code>, <code>openfirenet/stove/state</code>, <code>openfirenet/controls/on</code>, <code>openfirenet/schedule/heatTimeMon1</code>...</td></tr>
 </table>
 </div>
 <p>Ogni messaggio viene pubblicato con il flag retain attivo, in modo che i client ricevano i valori correnti subito dopo la sottoscrizione. <code>openfirenet/device/connected</code> indica se il bridge è collegato alla stufa; finché non lo è, vengono pubblicati solo i valori <code>device</code> e <code>health</code>.</p>
@@ -140,6 +140,7 @@
 </table>
 </div>
 <p>Le altre impostazioni dell'<a href="api.html">API REST</a> (antigelo, ventilatori MultiAir, programmazione...) vengono accettate nello stesso modo, con gli stessi nomi di campo.</p>
+<p>Dal firmware 4.4 le 14 fasce della programmazione settimanale sono pubblicate in <code>openfirenet/schedule/heatTimeMon1</code> fino a <code>openfirenet/schedule/heatTimeSun2</code>, e si scrivono con gli stessi nomi (<code>openfirenet/set/heatTimeMon1</code>...). Una fascia è un solo numero: inizio <code>HHMM</code> per 10000, più fine <code>HHMM</code>; <code>6000800</code> va dalle 06:00 alle 08:00, <code>0</code> è una fascia vuota. Con firmware 2.25 viene usata solo la prima fascia di ogni giorno.</p>
 <pre><code># 21 °C con il client da riga di comando Mosquitto
 mosquitto_pub -h 192.168.1.10 -u myuser -P mypassword \
   -t openfirenet/set/target_temperature -m 21
@@ -157,11 +158,12 @@ mosquitto_sub -h 192.168.1.10 -u myuser -P mypassword -t 'openfirenet/#' -v</cod
   <li>un termostato: accensione / spegnimento, temperatura obiettivo e le modalità manuale / auto / comfort come preset;</li>
   <li>la potenza di riscaldamento, le temperature di attenuazione e antigelo, la calibrazione della sonda ambiente;</li>
   <li>interruttori per la programmazione oraria, l'antigelo e la modalità eco;</li>
-  <li>i sensori: temperature, pellet consumato, conto alla rovescia per la manutenzione, stato operativo e codici di errore e avviso.</li>
+  <li>i sensori: temperature, potenza di riscaldamento effettiva, velocità dell'estrattore fumi e della coclea, serrande dell'aria e la loro posizione impostata, pellet consumato, ore di funzionamento a pellet, tempo di funzionamento a legna, conto alla rovescia per la manutenzione, accensioni, cicli acceso/spento, stato operativo e codici di errore e avviso;</li>
+  <li>sensori binari: combustione attiva, errore della stufa, richiesta esterna e connesso (il bridge è collegato alla stufa).</li>
 </ul>
 <p>Home Assistant richiede che la propria integrazione MQTT sia connessa allo stesso broker. Deselezionando l'opzione le entità vengono rimosse.</p>
 <div class="note">
-  <p><b>Utilizzate una sola modalità.</b> Se utilizzate già l'<a href="home-assistant.html">integrazione Open Firenet</a>, lasciate disattivata la discovery MQTT: eviterete duplicati della stufa. L'integrazione resta la scelta più completa: include anche i ventilatori MultiAir, la programmazione settimanale (copiata da un programma di Home Assistant) e il sensore di temperatura esterna. Tramite MQTT le fasce orarie possono essere impostate ma non vengono pubblicate.</p>
+  <p><b>Utilizzate una sola modalità.</b> Se utilizzate già l'<a href="home-assistant.html">integrazione Open Firenet</a>, lasciate disattivata la discovery MQTT: eviterete duplicati della stufa. L'integrazione resta la scelta più completa: include anche i ventilatori MultiAir, la programmazione settimanale (copiata da un programma di Home Assistant) e il sensore di temperatura esterna. La discovery non crea entità per le fasce orarie: vengono solo pubblicate e scritte sui loro topic.</p>
 </div>
 
 <h2 id="tls">Connessione cifrata (TLS)</h2>

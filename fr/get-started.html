@@ -128,20 +128,20 @@
     <table>
       <tr><th>Système</th><th>Fichier</th></tr>
       <tr><td>Windows</td><td><code>open-firenet-installer-windows-x86_64.exe</code></td></tr>
-      <tr><td>macOS (Apple Silicon)</td><td><code>open-firenet-installer-macos-arm64</code></td></tr>
-      <tr><td>macOS (Intel)</td><td><code>open-firenet-installer-macos-x86_64</code></td></tr>
-      <tr><td>Linux</td><td><code>open-firenet-installer-linux-x86_64.AppImage</code> ou le paquet <code>.deb</code></td></tr>
+      <tr><td>macOS (Apple Silicon)</td><td><code>open-firenet-installer-macos-arm64.dmg</code></td></tr>
+      <tr><td>macOS (Intel)</td><td><code>open-firenet-installer-macos-x86_64.dmg</code></td></tr>
+      <tr><td>Linux</td><td><code>open-firenet-installer-linux-x86_64.AppImage</code>, ou <code>open-firenet-installer-linux-amd64.deb</code> pour Debian, Ubuntu et Mint</td></tr>
     </table>
     </div>
     <div class="note">
       <p><b>Votre ordinateur peut vous avertir au premier lancement.</b> L'installeur n'est pas signé avec un certificat d'éditeur payant, donc Windows et macOS ne le reconnaissent pas. C'est un avertissement normal.</p>
       <ul>
         <li><b>Windows :</b> un écran bleu « Windows a protégé votre ordinateur » (Microsoft Defender SmartScreen). Cliquez sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>.</li>
-        <li><b>macOS :</b> le fichier est un programme simple. Dans le Terminal, rendez-le exécutable avec <code>chmod +x</code> suivi de son nom, puis lancez-le. Si macOS dit qu'il ne peut pas être ouvert ou que son développeur ne peut pas être vérifié, ouvrez <b>Réglages Système &gt; Confidentialité et sécurité</b> et cliquez sur <b>Ouvrir quand même</b>.</li>
+        <li><b>macOS :</b> ouvrez le fichier <code>.dmg</code> et faites glisser <b>Open Firenet Installer</b> dans <b>Applications</b>. Si macOS dit qu'il ne peut pas être ouvert ou que son développeur ne peut pas être vérifié, ouvrez <b>Réglages Système &gt; Confidentialité et sécurité</b> et cliquez sur <b>Ouvrir quand même</b>.</li>
       </ul>
       <p>Pour vérifier que le fichier est bien l'original, comparez son empreinte SHA-256 avec le fichier <code>SHA256SUMS</code> publié avec chaque version.</p>
     </div>
-    <p>Sous Linux, votre utilisateur doit faire partie du groupe <code>dialout</code> (ou <code>uucp</code>) pour accéder aux ports série USB. Si la carte n'est pas trouvée, maintenez son bouton BOOT enfoncé en la branchant.</p>
+    <p>Sous Linux, l'installeur nécessite Ubuntu 22.04, Debian 12, Linux Mint 21 ou plus récent. Rendez l'AppImage exécutable, dans ses propriétés ou avec <code>chmod +x open-firenet-installer-linux-x86_64.AppImage</code>, puis lancez-la ; ou installez le paquet <code>.deb</code>. Votre utilisateur doit faire partie du groupe <code>dialout</code> (ou <code>uucp</code>) pour accéder aux ports série USB. Si la carte n'est pas trouvée, maintenez son bouton BOOT enfoncé en la branchant.</p>
   </li>
   <li>
     <h3>Connectez la clé à votre Wi-Fi</h3>
@@ -158,7 +158,7 @@
   <li>
     <h3>Branchez-la sur le poêle</h3>
     <p>Reliez le port USB natif de la carte à la prise USB du poêle, puis coupez l'alimentation secteur du poêle et rétablissez-la. Après environ une minute, ouvrez <code>http://open-firenet.local</code> (ou l'adresse affichée par l'onglet Détection Réseau de l'installeur).</p>
-    <p>La page affiche le modèle de votre poêle et son état. Elle a trois onglets : <b>Poêle</b> (le tableau de bord et les commandes), <b>Bridge</b> (Wi-Fi, MQTT, redémarrage) et <b>Diagnostic</b> (liaison avec le poêle, journal, toutes les valeurs). Si un bandeau indique que la clé n'est pas connectée au poêle, voir <a href="troubleshooting.html">Dépannage</a>.</p>
+    <p>La page affiche le modèle de votre poêle et son état. Elle a trois onglets : <b>Poêle</b> (le tableau de bord et les commandes), <b>Clé</b> (avec ses propres onglets : Réseau, MQTT, Système, Écran) et <b>Diagnostic</b> (liaison avec le poêle, journal, toutes les valeurs). Si un bandeau indique que la clé n'est pas connectée au poêle, voir <a href="troubleshooting.html">Dépannage</a>.</p>
   </li>
 </ol>
 

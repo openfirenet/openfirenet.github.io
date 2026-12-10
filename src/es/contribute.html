@@ -1,4 +1,4 @@
-<!-- source: 086242ea8fd9 -->
+<!-- source: 6f8f57f21be2 -->
 <!-- title: Contribuir - Open Firenet -->
 <!-- description: Cómo ayudar a Open Firenet: compartir qué funciona en su estufa, probar, traducir, mejorar la documentación o el código. -->
 <h1>Contribuir</h1>
@@ -9,7 +9,7 @@
 <p><a class="btn" href="https://github.com/openfirenet/open-firenet/issues/new/choose">Abrir un informe « It works on my stove »</a></p>
 <p>Informes más esperados:</p>
 <ul>
-  <li>estufas con firmware <b>2.30</b> (un único informe por ahora), con <b>2.25</b> (una sola estufa hasta ahora; el encendido aún no se ha probado);</li>
+  <li>estufas con firmware <b>2.30</b> (un único informe por ahora), con <b>2.25</b> (pocos informes hasta ahora; la temperatura antihielo y el nivel de potencia del termostato aún no se han probado);</li>
   <li>modelos que no figuran en la <a href="compatibility.html">lista de compatibilidad</a>;</li>
   <li>placas que no figuran en la <a href="hardware.html">lista de hardware</a>.</li>
 </ul>
@@ -52,7 +52,7 @@
   <li><b>Abra primero una issue</b>, o comente en una ya existente, para consensuar el enfoque antes de dedicarle tiempo.</li>
   <li><b>Una rama por cambio</b>, nombrada según la issue: <code>fix/42-short-description</code> o <code>feat/42-short-description</code>.</li>
   <li><b>Ejecute las pruebas.</b> En el repositorio del firmware, <code>./test/build_and_test.sh</code> las ejecuta todas en su equipo sin necesidad de hardware: el protocolo, un simulador de estufa, la especificación de la API y las traducciones.</li>
-  <li><b>Añada una línea en <code>CHANGELOG.md</code></b> bajo « Non publié », en inglés, redactada pensando en los usuarios: qué cambia para ellos, no cómo está programado.</li>
+  <li><b>Añada una línea en <code>CHANGELOG.md</code></b> bajo <code>## Unreleased</code>, en inglés, redactada pensando en los usuarios: qué cambia para ellos, no cómo está programado.</li>
   <li><b>Abra una pull request</b> cuya descripción comience por <code>Fixes #42</code> (o <code>Refs #42</code> en cambios parciales). Las comprobaciones automáticas se ejecutan solas.</li>
 </ol>
 <p>Los mensajes de confirmación de git (commit) comienzan por <code>feat:</code>, <code>fix:</code>, <code>docs:</code> o <code>chore:</code>: el script de publicación los interpreta para determinar el siguiente número de versión.</p>

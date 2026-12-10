@@ -128,20 +128,20 @@
     <table>
       <tr><th>Sistema</th><th>File</th></tr>
       <tr><td>Windows</td><td><code>open-firenet-installer-windows-x86_64.exe</code></td></tr>
-      <tr><td>macOS (Apple Silicon)</td><td><code>open-firenet-installer-macos-arm64</code></td></tr>
-      <tr><td>macOS (Intel)</td><td><code>open-firenet-installer-macos-x86_64</code></td></tr>
-      <tr><td>Linux</td><td><code>open-firenet-installer-linux-x86_64.AppImage</code> o pacchetto <code>.deb</code></td></tr>
+      <tr><td>macOS (Apple Silicon)</td><td><code>open-firenet-installer-macos-arm64.dmg</code></td></tr>
+      <tr><td>macOS (Intel)</td><td><code>open-firenet-installer-macos-x86_64.dmg</code></td></tr>
+      <tr><td>Linux</td><td><code>open-firenet-installer-linux-x86_64.AppImage</code>, o <code>open-firenet-installer-linux-amd64.deb</code> per Debian, Ubuntu e Mint</td></tr>
     </table>
     </div>
     <div class="note">
       <p><b>Il computer potrebbe mostrare un avviso al primo avvio.</b> L'installer non è firmato con un certificato per sviluppatori commerciale a pagamento, pertanto Windows e macOS non lo riconoscono a priori. È del tutto normale.</p>
       <ul>
         <li><b>Windows:</b> schermata blu „PC protetto da Windows“ (Microsoft Defender SmartScreen). Fate clic su <b>Ulteriori informazioni</b>, quindi su <b>Esegui comunque</b>.</li>
-        <li><b>macOS:</b> il file è un normale programma eseguibile. Nel Terminale, rendetelo eseguibile con <code>chmod +x</code> seguito dal nome del file e avviatelo. Se macOS impedisce l'apertura, andate in <b>Impostazioni di Sistema &gt; Privacy e sicurezza</b> e selezionate <b>Apri comunque</b>.</li>
+        <li><b>macOS:</b> aprite il file <code>.dmg</code> e trascinate <b>Open Firenet Installer</b> in <b>Applicazioni</b>. Se macOS impedisce l'apertura, andate in <b>Impostazioni di Sistema &gt; Privacy e sicurezza</b> e selezionate <b>Apri comunque</b>.</li>
       </ul>
       <p>Per verificare l'integrità del file scaricato, confrontate il relativo hash SHA-256 con il file <code>SHA256SUMS</code> fornito a ogni rilascio.</p>
     </div>
-    <p>Su Linux, il vostro utente deve appartenere al gruppo <code>dialout</code> (o <code>uucp</code>) per poter accedere alle porte seriali USB. Se la scheda non viene rilevata, tenete premuto il tasto BOOT mentre la collegate via USB.</p>
+    <p>Su Linux, l'installer richiede Ubuntu 22.04, Debian 12, Linux Mint 21 o successivo. Rendete eseguibile l'AppImage, nelle sue proprietà o con <code>chmod +x open-firenet-installer-linux-x86_64.AppImage</code>, poi avviatela; oppure installate il pacchetto <code>.deb</code>. Il vostro utente deve appartenere al gruppo <code>dialout</code> (o <code>uucp</code>) per poter accedere alle porte seriali USB. Se la scheda non viene rilevata, tenete premuto il tasto BOOT mentre la collegate via USB.</p>
   </li>
   <li>
     <h3>Collegate il bridge alla rete Wi-Fi</h3>
@@ -158,7 +158,7 @@
   <li>
     <h3>Collegate la scheda alla stufa</h3>
     <p>Collegate la porta USB nativa della scheda alla presa USB della stufa, quindi spegnete e riaccendete la stufa tramite l'interruttore generale di alimentazione. Dopo circa un minuto, aprite nel browser <code>http://open-firenet.local</code> (oppure l'indirizzo IP rilevato nella scheda Scansione di rete dell'installer).</p>
-    <p>La pagina mostrerà il modello della stufa e il suo stato operativo. La navigazione è suddivisa in tre schede: <b>Stufa</b> (cruscotto e controlli diretti), <b>Bridge</b> (Wi-Fi, MQTT, riavvio) e <b>Diagnostica</b> (comunicazione con la stufa, registro eventi, tutti i valori). Se compare un avviso indicante che il bridge non è collegato alla stufa, consultate la guida di <a href="troubleshooting.html">Risoluzione problemi</a>.</p>
+    <p>La pagina mostrerà il modello della stufa e il suo stato operativo. La navigazione è suddivisa in tre schede: <b>Stufa</b> (cruscotto e controlli diretti), <b>Bridge</b> (con le sue schede: Rete, MQTT, Sistema, Schermo) e <b>Diagnostica</b> (comunicazione con la stufa, registro eventi, tutti i valori). Se compare un avviso indicante che il bridge non è collegato alla stufa, consultate la guida di <a href="troubleshooting.html">Risoluzione problemi</a>.</p>
   </li>
 </ol>
 

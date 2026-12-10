@@ -1,4 +1,4 @@
-<!-- source: 1d30c65e3242 -->
+<!-- source: 9f0d1763ad9d -->
 <!-- title: Solución de problemas - Open Firenet -->
 <!-- description: Qué comprobar cuando el pincho Open Firenet no se conecta a la estufa, no es accesible o falla una actualización, y cómo informar de un problema. -->
 <h1>Solución de problemas</h1>
@@ -32,6 +32,11 @@
 </details>
 
 <details>
+  <summary>Firmware 2.28 o 2.29: no hay icono Wi-Fi en la pantalla de la estufa, o los comandos fallan después de que la estufa reinicie su enlace</summary>
+  <p>Antes del firmware 5.4.0 del pincho, el pincho enviaba su estado Wi-Fi a la estufa (el icono Wi-Fi en la pantalla de la estufa) una sola vez, y solo cuando obtenía su dirección después de establecerse el enlace con la estufa. Y cuando la estufa reiniciaba su enlace mientras el pincho seguía alimentado, los comandos podían fallar hasta reiniciar el pincho. Actualice el pincho al firmware 5.4.0 o posterior.</p>
+</details>
+
+<details>
   <summary>La página indica «Esperando a la estufa» y los valores aparecen atenuados</summary>
   <p>El pincho aún no ha recibido ningún dato de la estufa. Justo tras encenderla es normal durante unos segundos. Si la situación continúa, consulte el aviso superior.</p>
 </details>
@@ -48,7 +53,7 @@
 
 <details>
   <summary>La página indica «El pincho no responde bajo este nombre»</summary>
-  <p>Desde el firmware 4.0 el pincho solo responde en su dirección IP y en <code>open-firenet.local</code>. Si lo abre con otro nombre, por ejemplo el asignado por su router (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) o un dominio propio, su página muestra este mensaje con un enlace a su dirección IP.</p>
+  <p>Desde el firmware 4.0 el pincho solo responde en su dirección IP, en un nombre sin punto (<code>open-firenet</code>), en un nombre <code>.local</code> como <code>open-firenet.local</code> y en los nombres añadidos en su página. Si lo abre con otro nombre, por ejemplo el asignado por su router (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) o un dominio propio, su página muestra este mensaje con un enlace a su dirección IP.</p>
   <ul>
     <li>Siga el enlace, abra la pestaña Pincho, Red, sección «Acceso a la página», y añada el nombre que utiliza (uno por línea, máximo 8). A partir de ese momento responderá también bajo ese nombre de inmediato.</li>
     <li>Cada nombre debe incluir al menos un punto. Añadir <code>example.org</code> cubre también <code>estufa.example.org</code>.</li>
@@ -61,6 +66,11 @@
   <p>Cuando no consigue conectarse a su Wi-Fi, el pincho pasa al modo de configuración y crea la red <code>Open-Firenet-Setup</code>. Conéctese a ella e introduzca de nuevo sus credenciales Wi-Fi. Solo se admiten redes de 2,4 GHz.</p>
   <p>Desde el firmware 4.0 el pincho se reconecta automáticamente a su red: tras una pérdida de conexión sigue reintentándolo continuamente, y si arranca antes que su router (tras un corte eléctrico), abandona el modo de configuración en cuanto la red responde. Con versiones de firmware anteriores permanece sin conexión hasta reiniciarse: desconéctelo de la corriente, vuelva a conectarlo y actualice el firmware.</p>
   <p>Desde el firmware 4.0, al configurar una contraseña Wi-Fi el pincho solo se conecta a redes cifradas (WPA o superior): ya no se conectará a redes abiertas o protegidas por el antiguo WEP que compartan el mismo nombre.</p>
+</details>
+
+<details>
+  <summary>Ethernet por cable: el pincho no obtiene dirección</summary>
+  <p>En modo Ethernet (placa Waveshare ESP32-S3-ETH), cuando el cable no obtiene dirección en 20 segundos, el pincho abre la red <code>Open-Firenet-Setup</code>. Conéctese a ella para abrir la página en <code>http://192.168.4.1</code> y después revise el cable o vuelva al Wi-Fi con el ajuste Conexión en Pincho &gt; Red. La red se cierra sola en cuanto Ethernet obtiene dirección. Guardar una red Wi-Fi desde la página o el instalador también vuelve al Wi-Fi.</p>
 </details>
 
 <details>
@@ -79,6 +89,11 @@
     <li><b>macOS:</b> tras el aviso abra <b>Ajustes del Sistema</b>, acceda a <b>Privacidad y seguridad</b>, desplácese a la sección Seguridad y haga clic en <b>Abrir igualmente</b>.</li>
   </ul>
   <p>Descárguelo únicamente desde la <a href="https://github.com/openfirenet/open-firenet-installer/releases">página de versiones</a>. Para comprobar la autenticidad del archivo, compare su huella SHA-256 con el archivo <code>SHA256SUMS</code> publicado allí.</p>
+</details>
+
+<details>
+  <summary>Linux: el instalador no arranca, con «GLIBC_2.43 not found» o «Illegal instruction»</summary>
+  <p>Los instaladores anteriores a 1.14.1 no arrancaban en sistemas de hace más de unos meses, como Linux Mint 22 o Ubuntu 24.04 («GLIBC_2.43 not found»), y se cerraban con «Illegal instruction» en procesadores anteriores a 2013 aproximadamente en cuanto se conectaban a GitHub. Descargue el instalador 1.14.1 o posterior desde la <a href="download.html">página de descarga</a>. Se necesita Ubuntu 22.04, Debian 12, Linux Mint 21 o posterior.</p>
 </details>
 
 <details>

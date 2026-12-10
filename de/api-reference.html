@@ -99,7 +99,7 @@
 </header>
 <main>
 <h1>API-Referenz</h1>
-<p class="lead">Alle Endpunkte des Sticks, mit Feldern, Typen, Einheiten und Wertebereichen. Erstellt aus der <a href="../openapi.yaml">OpenAPI-Beschreibung</a> der Firmware 5.0.0.</p>
+<p class="lead">Alle Endpunkte des Sticks, mit Feldern, Typen, Einheiten und Wertebereichen. Erstellt aus der <a href="../openapi.yaml">OpenAPI-Beschreibung</a> der Firmware 5.4.0.</p>
 <p>Lokale REST-API der Open-Firenet-Bridge, dem ESP32-S3, der den RIKA Firenet Stick ersetzt. Sie wird in Ihrem Netzwerk unter <code>http://open-firenet.local</code> (oder der IP-Adresse des Sticks) bereitgestellt, ohne API-Schlüssel oder Benutzerkonto.</p>
 <p>Die Einheiten sind natürlich: Temperaturen in °C, Leistung in Prozent, lesbare Betriebsart-Namen.</p>
 <p><b>Feldnamen.</b> Hier werden nur die empfohlenen Namen beschrieben, wie sie von der Home-Assistant-Integration und von MQTT verwendet werden. Aus historischen Gründen akzeptiert der Stick in Steuerbefehlen auch ältere Aliase (z. B. <code>tempRoomTarget</code> für <code>target_temperature</code> oder die Textform <code>onOff=1; heatingPower=70;</code>), und <code>GET /api/controls</code> gibt die Werte auch unter den originalen Ofenbezeichnungen und -einheiten zurück (<code>onOff</code>, <code>tempRoomTarget</code> in Zehntelgrad...). Neuer Code sollte sich nicht darauf stützen.</p>
@@ -114,6 +114,8 @@
   <tr><td><a href="#post-api-controls"><span class="method post">POST</span> <code>/api/controls</code></a></td><td>Einstellungen ändern</td></tr>
   <tr><td><a href="#get-api-schedule"><span class="method get">GET</span> <code>/api/schedule</code></a></td><td>Wöchentlicher Heizplan</td></tr>
   <tr><td><a href="#post-api-schedule"><span class="method post">POST</span> <code>/api/schedule</code></a></td><td>Wöchentlichen Heizplan ändern</td></tr>
+  <tr><td><a href="#get-api-ethernet"><span class="method get">GET</span> <code>/api/ethernet</code></a></td><td>Einstellung der Ethernet-Platine</td></tr>
+  <tr><td><a href="#post-api-ethernet"><span class="method post">POST</span> <code>/api/ethernet</code></a></td><td>Ethernet-Platine wählen, wirksam nach dem Neustart</td></tr>
   <tr><td><a href="#get-api-mqtt"><span class="method get">GET</span> <code>/api/mqtt</code></a></td><td>MQTT-Einstellungen und Verbindungsstatus</td></tr>
   <tr><td><a href="#post-api-mqtt"><span class="method post">POST</span> <code>/api/mqtt</code></a></td><td>MQTT-Einstellungen ändern</td></tr>
   <tr><td><a href="#get-api-version"><span class="method get">GET</span> <code>/api/version</code></a></td><td>Firmware-Version des Sticks</td></tr>
@@ -201,6 +203,27 @@
 </div>
 <h2 id="bridge">Stick</h2>
 <p>Einstellungen und Wartung des Sticks selbst</p>
+<div class="endpoint" id="get-api-ethernet">
+<h3><span class="method get">GET</span> <code>/api/ethernet</code></h3>
+<p><b>Einstellung der Ethernet-Platine</b></p>
+<h4>Antwort 200 <small>Gespeicherte Platine und ob ein Neustart nötig ist</small></h4>
+<p>Felder: siehe <a href="#schema-ethernet">Ethernet</a>.</p>
+</div>
+<div class="endpoint" id="post-api-ethernet">
+<h3><span class="method post">POST</span> <code>/api/ethernet</code></h3>
+<p><b>Ethernet-Platine wählen, wirksam nach dem Neustart</b></p>
+<p>Ausdrückliche Zustimmung, bevor die Pins des W5500 angesteuert werden. Im Ethernet-Modus ist der WLAN-Client deaktiviert; der Einrichtungs-Hotspot öffnet sich nach 20 Sekunden ohne kabelgebundene Verbindung. Gespeicherte WLAN-Zugangsdaten bleiben erhalten.</p>
+<h4>Anfrage-Body <small>application/x-www-form-urlencoded</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr>
+  <tr><td><code>board</code> <span class="req">erforderlich</span></td><td><code>none</code> | <code>waveshare_s3_eth</code></td><td></td></tr>
+</table>
+</div>
+<h4>Antwort 200 <small>Gespeicherte Einstellung</small></h4>
+<p>Felder: siehe <a href="#schema-ethernet">Ethernet</a>.</p>
+<h4>Antwort 400 <small>Unbekannte oder fehlende Platine</small></h4>
+</div>
 <div class="endpoint" id="get-api-mqtt">
 <h3><span class="method get">GET</span> <code>/api/mqtt</code></h3>
 <p><b>MQTT-Einstellungen und Verbindungsstatus</b></p>
@@ -246,7 +269,7 @@
 <div class="endpoint" id="post-api-wifi">
 <h3><span class="method post">POST</span> <code>/api/wifi</code></h3>
 <p><b>WLAN-Netzwerk einstellen, dann neu starten</b></p>
-<p>Wird vom Setup-Formular gesendet. Antwortet mit einer HTML-Bestätigungsseite (für Captive-Portal-Browser), danach startet der Stick im neuen Netzwerk neu.</p>
+<p>Wird vom Einrichtungsformular gesendet. Antwortet mit einer HTML-Bestätigungsseite (sie muss in Captive-Portal-Browsern funktionieren), danach startet der Stick in diesem Netzwerk neu. Das Speichern von Zugangsdaten wählt außerdem WLAN statt Ethernet.</p>
 <h4>Anfrage-Body <small>application/x-www-form-urlencoded</small></h4>
 <div class="table-wrap">
 <table class="fields">
@@ -512,6 +535,14 @@
   <tr><td><code>mqtt_disconnects</code></td><td>integer</td><td>Verlorene Verbindungen zum MQTT-Broker seit dem Start</td></tr>
 </table>
 </div>
+<h3 id="schema-ethernet">Ethernet</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr>
+  <tr><td><code>board</code></td><td><code>none</code> | <code>waveshare_s3_eth</code></td><td></td></tr>
+  <tr><td><code>restart_needed</code></td><td>boolean</td><td></td></tr>
+</table>
+</div>
 <h3 id="schema-state">State</h3>
 <div class="table-wrap">
 <table class="fields">
@@ -520,7 +551,10 @@
   <tr><td><code>stove</code> <span class="req">erforderlich</span></td><td><a href="#schema-stove">Stove</a></td><td></td></tr>
   <tr><td><code>sensors</code> <span class="req">erforderlich</span></td><td><a href="#schema-sensors">Sensors</a></td><td></td></tr>
   <tr><td><code>controls</code> <span class="req">erforderlich</span></td><td><a href="#schema-controlsstate">ControlsState</a></td><td></td></tr>
-  <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code></td><td><code>AP</code>, während sich der Stick im Konfigurationsmodus befindet</td></tr>
+  <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>OFF</code></td><td>WLAN-Modus: AP während der Einrichtung, STA im Heim-WLAN, OFF im Ethernet-Modus ohne Notfall-Hotspot</td></tr>
+  <tr><td><code>network_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>ETH</code> | <code>OFF</code></td><td>Aktive Netzwerkschnittstelle; Ethernet hat Vorrang vor dem Notfall-Hotspot</td></tr>
+  <tr><td><code>ethernet_enabled</code></td><td>boolean</td><td>Läuft im Ethernet-Modus, auch während der Notfall-Hotspot offen ist</td></tr>
+  <tr><td><code>ethernet_connected</code></td><td>boolean</td><td>Der W5500 hat eine IP-Adresse</td></tr>
   <tr><td><code>wifi_power_saving</code></td><td>boolean</td><td>Ob der WLAN-Energiesparmodus aktiv ist, siehe <code>/api/wifi_power_saving</code></td></tr>
   <tr><td><code>ip</code></td><td>string</td><td></td></tr>
   <tr><td><code>wifi_connected</code></td><td>boolean</td><td></td></tr>
@@ -530,6 +564,7 @@
   <tr><td><code>version_frame</code></td><td><code>V3</code> | <code>V28</code> | <code>V1</code> | <code>?</code></td><td>Protokollvariante, mit der der Ofen geantwortet hat: <code>V3</code> (Firmware 2.29), <code>V28</code> (2.28), <code>V1</code> (2.26 / 2.27)</td></tr>
   <tr><td><code>generation</code></td><td>integer</td><td></td></tr>
   <tr><td><code>schedule_slots_per_day</code></td><td>integer</td><td>Anzahl der Heizzeitfenster pro Tag, die der Ofen unterstützt: 2, oder 1 bei einem Ofen mit Firmware 2.25</td></tr>
+  <tr><td><code>numeric_link</code></td><td>boolean</td><td>True bei einem Ofen mit Firmware 2.25 oder älter, der über seine numerischen Codes verbunden ist. Sein <code>error_code</code> hat eine eigene Bitbelegung, siehe PROTOCOL.md</td></tr>
   <tr><td><code>usb</code> <span class="req">erforderlich</span></td><td>Objekt</td><td>Diagnose der USB-Verbindung</td></tr>
   <tr><td><code>mqtt</code></td><td>Objekt</td><td></td></tr>
   <tr><td><code>health</code></td><td><a href="#schema-health">Health</a></td><td></td></tr>
@@ -607,6 +642,9 @@
   <tr><td><code>power_actual_percent</code></td><td>integer</td><td>Tatsächliche Heizleistung des Ofens. Im Komfortmodus regelt der Ofen diese selbst, ungeachtet von <code>power_percent</code>. 0, wenn nicht geheizt wird.</td></tr>
   <tr><td><code>air_flaps_percent</code></td><td>number oder <code>null</code></td><td></td></tr>
   <tr><td><code>air_flaps_target_percent</code></td><td>number oder <code>null</code></td><td></td></tr>
+  <tr><td><code>external_request</code></td><td>boolean oder <code>null</code></td><td>Eingang für externe Anforderung des Ofens (Raumthermostat oder Verriegelungskontakt), wie vom Ofen gemeldet; null, bis der Ofen ihn gesendet hat</td></tr>
+  <tr><td><code>ignition_count</code></td><td>integer oder <code>null</code></td><td>Zündungen über die Lebensdauer des Ofens (sein Info-Menü); null, bis der Ofen sie gesendet hat</td></tr>
+  <tr><td><code>on_off_cycles</code></td><td>integer oder <code>null</code></td><td>Ein-/Aus-Zyklen des Ofens (sein Info-Menü); null, bis der Ofen sie gesendet hat</td></tr>
 </table>
 </div>
 <h3 id="schema-controlsstate">ControlsState</h3>
@@ -631,6 +669,7 @@
   <tr><td><code>frost_protection_temperature</code></td><td>number</td><td>°C</td></tr>
   <tr><td><code>bake_target_temperature</code></td><td>integer</td><td>°C (nur DOMO BACK)</td></tr>
   <tr><td><code>room_temperature_offset</code></td><td>number</td><td>Raumfühler-Kalibrierung in °C</td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer oder <code>null</code></td><td>Thermostat-Leistungsstufe, 1 bis 4 (Firmware 2.25, 2.28 und 2.29); null, bis der Ofen sie gesendet hat</td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
   <tr><td><code>eco_mode_possible</code></td><td>boolean</td><td>Ob der Ofen den Eco-Modus im Moment zulässt</td></tr>
 </table>
@@ -652,6 +691,7 @@
   <tr><td><code>bake_target_temperature</code></td><td>integer</td><td></td></tr>
   <tr><td><code>room_temperature_offset</code></td><td>number</td><td></td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer oder <code>null</code></td><td>Thermostat-Leistungsstufe, 1 bis 4 (Firmware 2.25, 2.28 und 2.29); null, bis der Ofen sie gesendet hat</td></tr>
   <tr><td><i>weitere Felder</i></td><td></td><td>Hier nicht beschrieben.</td></tr>
 </table>
 </div>
@@ -671,6 +711,7 @@
   <tr><td><code>room_temperature_offset</code></td><td>number, -4 bis 4</td><td>°C</td></tr>
   <tr><td><code>bake_target_temperature</code></td><td>integer, 130 bis 340</td><td>°C (nur DOMO BACK)</td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer, 1 bis 4</td><td>Thermostat-Leistungsstufe (Firmware 2.25, 2.28 und 2.29)</td></tr>
   <tr><td><code>convection_fan1_active</code></td><td>boolean</td><td></td></tr>
   <tr><td><code>convection_fan1_level</code></td><td>integer, 0 bis 5</td><td>0 = Automatisch</td></tr>
   <tr><td><code>convection_fan1_area</code></td><td>integer, -30 bis 30</td><td></td></tr>
@@ -730,7 +771,7 @@
   <tr><td><code>ca_set</code></td><td>boolean</td><td>Ob ein CA-Zertifikat gespeichert ist (wird nicht zurückgegeben)</td></tr>
   <tr><td><code>tls_error</code></td><td>integer</td><td>Letzter Fehlercode der TLS-Schicht, 0 wenn fehlerfrei (Diagnose)</td></tr>
   <tr><td><code>connected</code></td><td>boolean</td><td></td></tr>
-  <tr><td><code>status</code></td><td><code>disabled</code> | <code>connected</code> | <code>connecting</code> | <code>waiting for Wi-Fi</code> | <code>broker unreachable</code> | <code>connection lost</code> | <code>certificate not trusted</code> | <code>secure connection failed</code> | <code>refused: wrong user or password</code> | <code>refused by the broker</code></td><td></td></tr>
+  <tr><td><code>status</code></td><td><code>disabled</code> | <code>connected</code> | <code>connecting</code> | <code>waiting for network</code> | <code>broker unreachable</code> | <code>connection lost</code> | <code>certificate not trusted</code> | <code>secure connection failed</code> | <code>refused: wrong user or password</code> | <code>refused by the broker</code></td><td></td></tr>
 </table>
 </div>
 <h3 id="schema-mqttcommand">MqttCommand</h3>
