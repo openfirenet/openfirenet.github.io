@@ -18,25 +18,25 @@
     <td><b>2.29</b><br>e.g. DOMO, DOMO BACK, PRIMO MULTIAIR, SUMO</td>
     <td><span class="badge ok">Supported</span></td>
     <td>All values and settings</td>
-    <td>Everything: on/off, mode, power, temperature, schedule, frost protection, room sensor calibration, MultiAir fans, baking oven (DOMO BACK)</td>
+    <td>Everything: on/off, mode, power, temperature, schedule, frost protection, room sensor calibration, thermostat power level (bridge firmware 5.4 or later), MultiAir fans, baking oven (DOMO BACK)</td>
   </tr>
   <tr>
     <td><b>2.28</b><br>e.g. LIVO, INDUO II, SONO</td>
     <td><span class="badge ok">Supported</span></td>
     <td>All values and settings</td>
-    <td>On/off, mode, power, temperature, schedule, frost protection, room sensor calibration, MultiAir fans</td>
+    <td>On/off, mode, power, temperature, schedule, frost protection, room sensor calibration, thermostat power level (bridge firmware 5.4 or later), MultiAir fans</td>
   </tr>
   <tr>
-    <td><b>2.26 / 2.27</b><br>e.g. INDUO, LIVO</td>
+    <td><b>2.26 / 2.27</b><br>e.g. INDUO</td>
     <td><span class="badge ok">Supported</span></td>
     <td>All values and settings</td>
     <td>On/off, mode, power, temperature, schedule, frost protection, room sensor calibration</td>
   </tr>
   <tr>
     <td><b>2.25</b><br>e.g. SUMO</td>
-    <td><span class="badge partial">Partial</span></td>
-    <td>State, temperatures, inputs and settings; stove model, firmware version and counters from bridge firmware 5.3. Room temperature in whole degrees</td>
-    <td>Mode, manual power, room set point, reduced set point, frost protection switch, start, stop, and the weekly schedule with <b>one time range a day</b> (no switch per day), tried on stoves. <b>Not tried on a stove:</b> frost protection temperature, thermostat power level. Needs bridge firmware 4.9 or later. Please send the diagnostic file if you try it</td>
+    <td><span class="badge ok">Supported</span></td>
+    <td>State, temperatures, inputs and settings; stove model, firmware version and counters from bridge firmware 5.3; stove error names, warnings and external request from bridge firmware 5.4. Room temperature in whole degrees</td>
+    <td>Mode, manual power, room set point, reduced set point, frost protection switch, start, stop, and the weekly schedule with <b>one time range a day</b> (no switch per day), tried on stoves. <b>Not tried on a stove:</b> frost protection temperature, thermostat power level. No MultiAir. Needs bridge firmware 4.9 or later. Few reports so far: please send the diagnostic file if you try it</td>
   </tr>
   <tr>
     <td><b>Older than 2.25</b></td>
@@ -51,7 +51,7 @@
 </div>
 
 <h2>First start</h2>
-<p>On its first start with a stove, the bridge tries the three protocol variants in turn and keeps the one the stove answers. This takes about six seconds; afterwards it starts with the right one directly. There is nothing to configure.</p>
+<p>On its first start with a stove, the bridge tries the protocol variants in turn (three text variants, and the numeric codes of firmware 2.25) and keeps the one the stove answers. This takes about six seconds; afterwards it starts with the right one directly. There is nothing to configure.</p>
 
 <h2>MultiAir fans</h2>
 <p>The MultiAir controls appear on the page when the stove reports one of these models:</p>
@@ -92,12 +92,12 @@
 <p>The stove reports whether it is branded as RIKA or ANIMO in its diagnostic data (sensor <code>fabNumber</code>: 1 for RIKA, 2 for ANIMO).</p>
 
 <h2>The board</h2>
-<p>The firmware is tested on the ESP32-S3. The board must expose the chip's native USB (USB OTG) on a connector: the stove acts as the USB host and the bridge as a USB serial device.</p>
+<p>The firmware is built for the ESP32-S3 only. The board must expose the chip's native USB (USB OTG) on a connector: the stove acts as the USB host and the bridge as a USB serial device.</p>
 <ul>
   <li>ESP32-S3 with native USB: works.</li>
-  <li>ESP32-S2: has native USB too and may work, untested.</li>
+  <li>ESP32-S2: will not work, the firmware is built for the S3 only.</li>
   <li>ESP32, ESP32-C3 and boards with only a UART bridge chip: will not work.</li>
 </ul>
 
 <h2>Tell us about your stove</h2>
-<p>If your stove or firmware version is not listed, or behaves differently, open an <a href="https://github.com/openfirenet/open-firenet/issues">issue</a> with the model, the firmware version, the log (CDC Logs tab) and the output of <code>http://open-firenet.local/api/state</code>.</p>
+<p>If your stove or firmware version is not listed, or behaves differently, open an <a href="https://github.com/openfirenet/open-firenet/issues">issue</a> with the model, the firmware version, the diagnostic file (<b>Diagnostics</b> tab, <b>Diagnostic file</b>) and the output of <code>http://open-firenet.local/api/state</code>.</p>

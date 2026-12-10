@@ -106,7 +106,7 @@
 <p><a class="btn" href="https://github.com/openfirenet/open-firenet/issues/new/choose">Apri una segnalazione « It works on my stove »</a></p>
 <p>Le segnalazioni più attese riguardano:</p>
 <ul>
-  <li>stufe con firmware <b>2.30</b> (finora un solo riscontro), con <b>2.25</b> (finora una sola stufa; l'accensione non è stata provata);</li>
+  <li>stufe con firmware <b>2.30</b> (finora un solo riscontro), con <b>2.25</b> (finora pochi riscontri; la temperatura antigelo e il livello di potenza del termostato non sono stati provati);</li>
   <li>modelli non ancora presenti nell'<a href="compatibility.html">elenco di compatibilità</a>;</li>
   <li>schede non ancora presenti nell'<a href="hardware.html">elenco dell'hardware</a>.</li>
 </ul>
@@ -149,7 +149,7 @@
   <li><b>Aprite prima un'issue</b>, oppure commentatene una esistente, per concordare gli interventi prima di dedicare tempo allo sviluppo.</li>
   <li><b>Un branch dedicato per ciascuna modifica</b>, denominato in base all'issue: <code>fix/42-short-description</code> o <code>feat/42-short-description</code>.</li>
   <li><b>Eseguite i test.</b> Nel repository del firmware, lo script <code>./test/build_and_test.sh</code> esegue l'intera suite di verifiche localmente senza alcun hardware: protocollo, simulatore di stufa, schema OpenAPI e traduzioni.</li>
-  <li><b>Aggiungete una voce a <code>CHANGELOG.md</code></b> sotto la sezione « Non publié », redatta in inglese e orientata agli utenti: cosa cambia per loro, non i dettagli tecnici implementativi.</li>
+  <li><b>Aggiungete una voce a <code>CHANGELOG.md</code></b> sotto la sezione <code>## Unreleased</code>, redatta in inglese e orientata agli utenti: cosa cambia per loro, non i dettagli tecnici implementativi.</li>
   <li><b>Aprite una pull request</b> la cui descrizione inizia con <code>Fixes #42</code> (o <code>Refs #42</code> per modifiche parziali). I controlli automatici si avviano da soli.</li>
 </ol>
 <p>I messaggi di commit iniziano con <code>feat:</code>, <code>fix:</code>, <code>docs:</code> o <code>chore:</code>: lo script di rilascio li analizza per determinare l'avanzamento di versione.</p>

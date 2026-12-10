@@ -1,4 +1,4 @@
-<!-- source: 15fd601214c5 -->
+<!-- source: b155bda5ed08 -->
 <!-- title: Intégration Home Assistant - Open Firenet -->
 <!-- description: Installer l'intégration Open Firenet dans Home Assistant via HACS et piloter un poêle à granulés RIKA comme un thermostat, avec ses capteurs. -->
 <h1>Home Assistant</h1>
@@ -24,7 +24,7 @@
 <ol class="steps">
   <li><p>Allez dans <b>Paramètres</b>, <b>Appareils et services</b>, <b>Ajouter une intégration</b>.</p></li>
   <li><p>Cherchez <b>Open Firenet</b>.</p></li>
-  <li><p>Saisissez l'adresse de la clé (<code>open-firenet.local</code> ou son adresse IP) et l'intervalle de rafraîchissement (30 secondes par défaut). Un nom donné par votre box ne fonctionne qu'une fois ajouté sur la page de la clé (onglet Bridge, section « Accès à la page »).</p></li>
+  <li><p>Saisissez l'adresse de la clé (<code>open-firenet.local</code> ou son adresse IP) et l'intervalle de rafraîchissement (30 secondes par défaut). Un nom donné par votre box ne fonctionne qu'une fois ajouté sur la page de la clé (onglet Clé, section « Accès à la page »).</p></li>
 </ol>
 
 <h2>Ce que vous obtenez</h2>
@@ -33,13 +33,23 @@
   <tr><th>Type</th><th>Entités</th></tr>
   <tr><td>Thermostat</td><td>Marche/arrêt, température de consigne (14 à 28 °C), mode (manuel, auto, confort), puissance de chauffe (30 à 100 %)</td></tr>
   <tr><td>Ventilateurs</td><td>MultiAir 1 et 2 : marche/arrêt, auto ou vitesses 1 à 5, correction de convection. Créés pour les <a href="compatibility.html">modèles vendus avec le MultiAir</a> ; pour un autre poêle équipé, cochez « Mon poêle a le MultiAir » dans la fenêtre <b>Configurer</b> de l'intégration (depuis la version 2.8)</td></tr>
-  <tr><td>Interrupteurs</td><td>Programmation de chauffe hebdomadaire, hors-gel, mode éco (pour les poêles qui en ont un)</td></tr>
+  <tr><td>Interrupteurs</td><td>Marche (marche/arrêt, comme le thermostat), programmation de chauffe hebdomadaire, hors-gel, mode éco (pour les poêles qui en ont un)</td></tr>
   <tr><td>Programmation</td><td>Un bouton qui copie un planning Home Assistant vers le poêle ; une heure de début et de fin pour chaque plage, désactivées par défaut (14 entités au lieu de 28 sur un poêle en firmware 2.25, qui prend une plage par jour)</td></tr>
-  <tr><td>Nombres</td><td>Température réduite, température hors-gel, calibrage de la sonde d'ambiance, température du four (DOMO BACK)</td></tr>
-  <tr><td>Capteurs</td><td>Températures de la pièce, de la chambre de combustion et de la carte mère, granulés consommés, heures de fonctionnement, compte à rebours avant entretien, puissance de chauffe réelle, vitesses du ventilateur et de la vis sans fin, état du poêle, signal Wi-Fi, volets d'air</td></tr>
-  <tr><td>Diagnostics</td><td>Liaison avec le poêle, combustion en cours, erreur du poêle, couvercle du réservoir, mode éco possible, codes d'erreur et d'avertissement</td></tr>
+  <tr><td>Nombres</td><td>Puissance de chauffe, température réduite, température hors-gel, calibrage de la sonde d'ambiance, niveau de puissance du thermostat (1 à 4, firmware 2.25, 2.28 et 2.29, firmware de la clé 5.4 ou plus récent), température du four (DOMO BACK)</td></tr>
+  <tr><td>Capteurs</td><td>Températures de la pièce, de consigne, de la chambre de combustion et de la carte mère, granulés consommés, heures de fonctionnement, heures de chauffe bois (poêles mixtes), compte à rebours avant entretien, puissance de chauffe réelle, vitesses du ventilateur et de la vis sans fin, état du poêle, signal Wi-Fi, volets d'air, moteur d'insertion et son courant (poêles qui les signalent)</td></tr>
+  <tr><td>Diagnostics</td><td>Liaison avec le poêle, combustion en cours, erreur du poêle, couvercle du réservoir, demande externe, mode éco possible, allumages, cycles marche/arrêt, codes d'erreur et d'avertissement</td></tr>
+  <tr><td>Mise à jour</td><td>Micrologiciel : le firmware installé sur la clé et la dernière version publiée, qui peut être installée depuis Home Assistant (voir <a href="#firmware-update">plus bas</a>)</td></tr>
 </table>
 </div>
+
+<h2 id="firmware-update">Mise à jour du firmware</h2>
+<p>L'entité <b>Micrologiciel</b> montre le firmware installé sur la clé et la dernière version publiée, et apparaît dans <b>Paramètres &gt; Mises à jour</b> quand une version plus récente existe. Son bouton <b>Installer</b> télécharge la version, vérifie sa signature et sa somme de contrôle, et l'envoie à la clé par le Wi-Fi.</p>
+<ul>
+  <li>La clé doit pouvoir ouvrir une connexion TCP vers Home Assistant (vérifiez le pare-feu si la clé est sur un autre réseau).</li>
+  <li>Si vous avez défini un mot de passe de mise à jour avec l'installeur, saisissez-le dans la fenêtre <b>Configurer</b> de l'intégration, sous « Mot de passe de mise à jour sans fil ».</li>
+  <li>L'installation est refusée tant que le poêle n'est pas à l'arrêt, car la clé redémarre.</li>
+  <li>Une clé dont l'emplacement de mise à jour est trop petit pour le nouveau firmware doit d'abord être installée une fois en USB avec l'<a href="download.html">installeur</a> ; le message d'erreur le dit.</li>
+</ul>
 
 <h2 id="card">Carte de tableau de bord</h2>
 <p><a href="https://github.com/homeassistant-fr-ecosystem/open-firenet-card">Open Firenet Card</a> est une carte Lovelace créée par Sylvain Guernion (<a href="https://github.com/sguernion">@sguernion</a>), pas par le projet Open Firenet. Elle montre l'état du poêle, les températures et la consommation dans une seule carte, et peut aussi envoyer des commandes au poêle. Pour l'installer, ajoutez son dépôt à HACS comme dépôt personnalisé avec la catégorie <b>Tableau de bord</b>.</p>
@@ -52,7 +62,7 @@
   <li>Dans Home Assistant, ouvrez <b>Paramètres &gt; Appareils et services &gt; Entrées</b> et appuyez sur <b>Créer une entrée</b>.</li>
   <li>Choisissez <b>Planning</b> et donnez-lui un nom, par exemple « Poêle ».</li>
   <li>Sur la grille hebdomadaire, faites glisser sur un jour pour dessiner une plage horaire. Cliquez sur une plage pour régler son début et sa fin exacts, ou pour la supprimer.</li>
-  <li>Tracez au plus <b>deux plages par jour</b>, ce que le poêle peut contenir. Un jour laissé vide signifie aucune plage de chauffe ce jour-là.</li>
+  <li>Tracez au plus <b>deux plages par jour</b> (une en firmware 2.25), ce que le poêle peut contenir. Un jour laissé vide signifie aucune plage de chauffe ce jour-là.</li>
 </ol>
 
 <h3>2. Indiquez à l'intégration quel planning utiliser</h3>
@@ -78,7 +88,7 @@
 
 <h3>Bon à savoir</h3>
 <ul>
-  <li><b>Plus de deux plages dans une journée :</b> la copie est refusée avec un message qui nomme le jour, et rien n'est envoyé au poêle.</li>
+  <li><b>Plus de deux plages dans une journée</b> (plus d'une en firmware 2.25) : la copie est refusée avec un message qui nomme le jour, et rien n'est envoyé au poêle.</li>
   <li><b>Une plage qui finit à minuit</b> est envoyée comme finissant à 23:59.</li>
   <li><b>Pour vider la programmation du poêle :</b> videz la grille et appuyez sur le bouton.</li>
   <li><b>Le planning Home Assistant lui-même n'allume rien.</b> Il ne sert que de modèle horaire ; son propre état marche/arrêt n'est pas utilisé.</li>

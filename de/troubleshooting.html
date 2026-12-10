@@ -129,6 +129,11 @@
 </details>
 
 <details>
+  <summary>Firmware 2.28 oder 2.29: kein WLAN-Symbol auf dem Ofendisplay, oder Befehle schlagen fehl, nachdem der Ofen seine Verbindung zurückgesetzt hat</summary>
+  <p>Vor der Stick-Firmware 5.4.0 sendete der Stick seinen WLAN-Status (das WLAN-Symbol auf dem Ofendisplay) nur einmal an den Ofen, und nur, wenn er seine Adresse erhielt, nachdem die Verbindung zum Ofen stand. Und wenn der Ofen seine Verbindung zurücksetzte, während der Stick mit Strom versorgt blieb, konnten Befehle bis zum Neustart des Sticks fehlschlagen. Aktualisieren Sie den Stick auf Firmware 5.4.0 oder neuer.</p>
+</details>
+
+<details>
   <summary>Die Seite meldet „Warte auf den Ofen“ und die Werte sind ausgegraut</summary>
   <p>Der Stick hat noch keine Daten vom Ofen empfangen. Direkt nach dem Einschalten ist dies für einige Sekunden normal. Bleibt dieser Zustand bestehen, beachten Sie das Banner darüber.</p>
 </details>
@@ -145,7 +150,7 @@
 
 <details>
   <summary>Die Seite meldet „Der Stick antwortet nicht unter diesem Namen“</summary>
-  <p>Seit Firmware 4.0 antwortet der Stick ausschließlich unter seiner IP-Adresse und unter <code>open-firenet.local</code>. Öffnen Sie ihn unter einem anderen Namen, beispielsweise dem von Ihrem Router vergebenen Namen (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) oder einer eigenen Domain, zeigt die Seite diese Meldung mit einem Link zu seiner IP-Adresse.</p>
+  <p>Seit Firmware 4.0 antwortet der Stick ausschließlich unter seiner IP-Adresse, unter einem Namen ohne Punkt (<code>open-firenet</code>), unter einem <code>.local</code>-Namen wie <code>open-firenet.local</code> und unter den auf seiner Seite hinzugefügten Namen. Öffnen Sie ihn unter einem anderen Namen, beispielsweise dem von Ihrem Router vergebenen Namen (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) oder einer eigenen Domain, zeigt die Seite diese Meldung mit einem Link zu seiner IP-Adresse.</p>
   <ul>
     <li>Folgen Sie dem Link, öffnen Sie den Reiter Stick, Netzwerk, Bereich „Zugriff auf die Webseite“, und tragen Sie den verwendeten Namen ein (einer pro Zeile, maximal 8). Der Stick antwortet ab sofort auch unter diesem Namen.</li>
     <li>Ein Name muss mindestens einen Punkt enthalten. Der Eintrag von <code>example.org</code> deckt auch <code>ofen.example.org</code> ab.</li>
@@ -158,6 +163,11 @@
   <p>Kann der Stick keine Verbindung zu Ihrem WLAN herstellen, wechselt er in den Einrichtungsmodus und erstellt das Netzwerk <code>Open-Firenet-Setup</code>. Verbinden Sie sich damit und geben Sie Ihre WLAN-Zugangsdaten erneut ein. Es werden ausschließlich 2,4-GHz-Netzwerke unterstützt.</p>
   <p>Seit Firmware 4.0 verbindet sich der Stick selbstständig wieder mit Ihrem Netzwerk: Nach einem Verbindungsabbruch versucht er es fortlaufend erneut, und startet er vor Ihrem Router (etwa nach einem Stromausfall), verlässt er den Einrichtungsmodus, sobald das Netzwerk antwortet. Bei älterer Firmware bleibt er offline, bis er neu gestartet wird: Trennen Sie ihn kurz vom Strom und führen Sie anschließend ein Update durch.</p>
   <p>Seit Firmware 4.0 verbindet sich der Stick bei gesetztem WLAN-Passwort ausschließlich mit verschlüsselten Netzwerken (WPA oder neuer): Er verbindet sich nicht mehr mit offenen oder durch das veraltete WEP geschützten Netzwerken mit gleichem Namen.</p>
+</details>
+
+<details>
+  <summary>Kabelgebundenes Ethernet: Der Stick erhält keine Adresse</summary>
+  <p>Im Ethernet-Modus (Board Waveshare ESP32-S3-ETH) öffnet der Stick das Netzwerk <code>Open-Firenet-Setup</code>, wenn das Kabel innerhalb von 20 Sekunden keine Adresse erhält. Verbinden Sie sich damit, um die Seite unter <code>http://192.168.4.1</code> zu öffnen, und prüfen Sie dann das Kabel oder wechseln Sie mit der Einstellung Verbindung unter Stick &gt; Netzwerk zurück zu WLAN. Das Netzwerk schließt sich von selbst, sobald Ethernet eine Adresse erhält. Das Speichern eines WLAN-Netzwerks über die Seite oder den Installer wechselt ebenfalls zurück zu WLAN.</p>
 </details>
 
 <details>
@@ -176,6 +186,11 @@
     <li><b>macOS:</b> Öffnen Sie nach dem Abweisen die <b>Systemeinstellungen</b>, wechseln Sie zu <b>Datenschutz &amp; Sicherheit</b>, scrollen Sie zu „Sicherheit“ und klicken Sie auf <b>Dennoch öffnen</b>.</li>
   </ul>
   <p>Laden Sie ihn nur von der <a href="https://github.com/openfirenet/open-firenet-installer/releases">Releases-Seite</a> herunter. Um die Datei zu prüfen, vergleichen Sie ihren SHA-256-Hash mit der dort veröffentlichten Datei <code>SHA256SUMS</code>.</p>
+</details>
+
+<details>
+  <summary>Linux: Der Installer startet nicht, mit „GLIBC_2.43 not found“ oder „Illegal instruction“</summary>
+  <p>Installer vor 1.14.1 starteten nicht auf Systemen, die älter als einige Monate sind, etwa Linux Mint 22 oder Ubuntu 24.04 („GLIBC_2.43 not found“), und stürzten auf Prozessoren von vor etwa 2013 mit „Illegal instruction“ ab, sobald sie sich mit GitHub verbanden. Laden Sie den Installer 1.14.1 oder neuer von der <a href="download.html">Download-Seite</a>. Erforderlich ist Ubuntu 22.04, Debian 12, Linux Mint 21 oder neuer.</p>
 </details>
 
 <details>

@@ -1,4 +1,4 @@
-<!-- source: 086242ea8fd9 -->
+<!-- source: 6f8f57f21be2 -->
 <!-- title: Contribuer - Open Firenet -->
 <!-- description: Comment aider Open Firenet : dire ce qui fonctionne sur votre poêle, tester, traduire, améliorer la documentation ou le code. -->
 <h1>Contribuer</h1>
@@ -9,7 +9,7 @@
 <p><a class="btn" href="https://github.com/openfirenet/open-firenet/issues/new/choose">Ouvrir un rapport « It works on my stove »</a></p>
 <p>Les retours les plus attendus :</p>
 <ul>
-  <li>les poêles en firmware <b>2.30</b> (un seul retour pour l'instant), en <b>2.25</b> (un seul poêle pour l'instant ; l'allumage n'a pas été essayé) ;</li>
+  <li>les poêles en firmware <b>2.30</b> (un seul retour pour l'instant), en <b>2.25</b> (peu de retours pour l'instant ; la température hors-gel et le niveau de puissance du thermostat n'ont pas été essayés) ;</li>
   <li>les modèles absents de la <a href="compatibility.html">liste de compatibilité</a> ;</li>
   <li>les cartes absentes de la <a href="hardware.html">liste du matériel</a>.</li>
 </ul>
@@ -52,7 +52,7 @@
   <li><b>Ouvrez d'abord une issue</b>, ou commentez-en une existante, pour vous mettre d'accord sur ce qu'il faut faire avant d'y passer du temps.</li>
   <li><b>Une branche par changement</b>, nommée d'après l'issue : <code>fix/42-short-description</code> ou <code>feat/42-short-description</code>.</li>
   <li><b>Lancez les tests.</b> Dans le dépôt du firmware, <code>./test/build_and_test.sh</code> les lance tous sur votre ordinateur, sans aucun matériel : le protocole, un poêle simulé, la description de l'API et les traductions.</li>
-  <li><b>Ajoutez une ligne à <code>CHANGELOG.md</code></b> sous « Non publié », en anglais, écrite pour les utilisateurs : ce qui change pour eux, pas comment c'est codé.</li>
+  <li><b>Ajoutez une ligne à <code>CHANGELOG.md</code></b> sous <code>## Unreleased</code>, en anglais, écrite pour les utilisateurs : ce qui change pour eux, pas comment c'est codé.</li>
   <li><b>Ouvrez une pull request</b> dont la description commence par <code>Fixes #42</code> (ou <code>Refs #42</code> pour un changement partiel). Les vérifications se lancent toutes seules.</li>
 </ol>
 <p>Les messages de commit commencent par <code>feat:</code>, <code>fix:</code>, <code>docs:</code> ou <code>chore:</code> : le script de publication les lit pour choisir le prochain numéro de version.</p>

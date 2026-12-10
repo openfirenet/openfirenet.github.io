@@ -1,4 +1,4 @@
-<!-- source: d8c9b6634705 -->
+<!-- source: 52d2ab578ef5 -->
 <!-- title: API REST - Open Firenet -->
 <!-- description: Descripción general de la API REST local del pincho Open Firenet: lectura del estado de la estufa y envío de comandos mediante HTTP y JSON sencillos. -->
 <h1>API REST</h1>
@@ -20,6 +20,14 @@
   <tr><td><a href="api-reference.html#get-api-version"><code>/api/version</code></a></td><td><a href="api-reference.html#get-api-version"><span class="method get">GET</span></a></td><td>Versión de firmware y fecha de compilación</td></tr>
   <tr><td><a href="api-reference.html#get-api-mqtt"><code>/api/mqtt</code></a></td><td><a href="api-reference.html#get-api-mqtt"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-mqtt"><span class="method post">POST</span></a></td><td>Ajustes de MQTT y estado de la conexión, consulte <a href="mqtt.html">MQTT</a></td></tr>
   <tr><td><a href="api-reference.html#get-api-txgap"><code>/api/txgap</code></a></td><td><a href="api-reference.html#get-api-txgap"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-txgap"><span class="method post">POST</span></a></td><td>Intervalo entre mensajes enviados a la estufa (50 a 600 ms, por defecto 150)</td></tr>
+  <tr><td><a href="api-reference.html#get-api-access"><code>/api/access</code></a></td><td><a href="api-reference.html#get-api-access"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-access"><span class="method post">POST</span></a></td><td>Nombres adicionales con los que el pincho acepta responder</td></tr>
+  <tr><td><a href="api-reference.html#get-api-wifi-power-saving"><code>/api/wifi_power_saving</code></a></td><td><a href="api-reference.html#get-api-wifi-power-saving"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-wifi-power-saving"><span class="method post">POST</span></a></td><td>Ahorro de energía Wi-Fi, activado o no</td></tr>
+  <tr><td><a href="api-reference.html#get-api-scan"><code>/api/scan</code></a></td><td><a href="api-reference.html#get-api-scan"><span class="method get">GET</span></a></td><td>Redes Wi-Fi que ve el pincho</td></tr>
+  <tr><td><a href="api-reference.html#post-api-wifi"><code>/api/wifi</code></a></td><td><a href="api-reference.html#post-api-wifi"><span class="method post">POST</span></a></td><td>Elegir la red Wi-Fi y reiniciar</td></tr>
+  <tr><td><a href="api-reference.html#get-api-ethernet"><code>/api/ethernet</code></a></td><td><a href="api-reference.html#get-api-ethernet"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-ethernet"><span class="method post">POST</span></a></td><td>Placa Ethernet por cable (Waveshare ESP32-S3-ETH), se aplica tras un reinicio</td></tr>
+  <tr><td><a href="api-reference.html#get-api-display"><code>/api/display</code></a></td><td><a href="api-reference.html#get-api-display"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-display"><span class="method post">POST</span></a></td><td>Pantalla del pincho (placas que la tienen): la placa, qué pantallas, en qué orden</td></tr>
+  <tr><td><a href="api-reference.html#get-api-log-size"><code>/api/log_size</code></a></td><td><a href="api-reference.html#get-api-log-size"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-log-size"><span class="method post">POST</span></a></td><td>Tamaño del historial de intercambios con la estufa</td></tr>
+  <tr><td><a href="api-reference.html#get-api-update"><code>/api/update</code></a></td><td><a href="api-reference.html#get-api-update"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-update"><span class="method post">POST</span></a></td><td>Actualización del firmware desde GitHub: estado, comprobación, instalación, comprobaciones automáticas</td></tr>
   <tr><td><a href="api-reference.html#post-api-restart"><code>/api/restart</code></a></td><td><a href="api-reference.html#post-api-restart"><span class="method post">POST</span></a></td><td>Reiniciar el pincho</td></tr>
   <tr><td><a href="api-reference.html#post-api-forget"><code>/api/forget</code></a></td><td><a href="api-reference.html#post-api-forget"><span class="method post">POST</span></a></td><td>Borrar los ajustes Wi-Fi y volver al modo de configuración</td></tr>
   <tr><td><a href="api-reference.html#get-log"><code>/log</code></a></td><td><a href="api-reference.html#get-log"><span class="method get">GET</span></a></td><td>Registro en texto sin formato de la comunicación con la estufa</td></tr>
@@ -38,10 +46,16 @@
   <tr><th>Campo</th><th>Significado</th></tr>
   <tr><td><code>stove.state</code>, <code>stove.model_name</code>, <code>stove.mainboard_version</code></td><td>Estado operativo, modelo y versión de firmware de la estufa</td></tr>
   <tr><td><code>stove.error_code</code>, <code>stove.warning_code</code></td><td>Error y advertencia actuales, 0 si no hay ninguno</td></tr>
+  <tr><td><code>sensors.external_request</code></td><td>Entrada de solicitud externa de la estufa (termostato de ambiente o contacto de enclavamiento)</td></tr>
+  <tr><td><code>sensors.ignition_count</code>, <code>sensors.on_off_cycles</code></td><td>Encendidos y ciclos de encendido / apagado a lo largo de la vida de la estufa, como en su menú Info</td></tr>
   <tr><td><code>sensors.room_temperature</code></td><td>Temperatura ambiente, <code>null</code> cuando no hay ninguna sonda de ambiente RIKA conectada</td></tr>
   <tr><td><code>sensors.pellets_total_kg</code>, <code>sensors.service_countdown_kg</code></td><td>Total de pellets consumidos y cantidad restante antes del próximo mantenimiento</td></tr>
   <tr><td><code>controls.on</code>, <code>controls.mode</code>, <code>controls.target_temperature</code>, <code>controls.power_percent</code></td><td>Los ajustes actuales</td></tr>
+  <tr><td><code>controls.thermostat_power_level</code></td><td>Nivel de potencia del termostato, de 1 a 4 (firmware 2.25, 2.28 y 2.29); <code>null</code> hasta que la estufa lo envíe</td></tr>
   <tr><td><code>version_ack</code>, <code>version_frame</code></td><td>Indica si la estufa aceptó el pincho y qué variante de protocolo respondió: <code>V3</code> (firmware 2.29), <code>V28</code> (2.28), <code>V1</code> (2.26 / 2.27); <code>?</code> para una estufa con firmware 2.25, que utiliza tramas numéricas</td></tr>
+  <tr><td><code>numeric_link</code></td><td><code>true</code> para una estufa con firmware 2.25 o anterior, conectada mediante sus códigos numéricos</td></tr>
+  <tr><td><code>network_mode</code></td><td>Red en uso: <code>STA</code> (Wi-Fi de casa), <code>AP</code> (red de configuración), <code>ETH</code> (Ethernet por cable) u <code>OFF</code></td></tr>
+  <tr><td><code>device.firmware_variant</code></td><td>Variante del firmware que funciona en el pincho: <code>standard</code> o <code>psram</code></td></tr>
   <tr><td><code>usb.host_connected</code>, <code>usb.rx_bytes</code></td><td>Indica si la estufa detecta el pincho por USB y cuántos bytes ha enviado</td></tr>
   <tr><td><code>raw_sensors</code></td><td>Cada valor comunicado por la estufa, bajo su nombre RIKA original</td></tr>
 </table>
@@ -67,6 +81,9 @@ curl -X POST http://open-firenet.local/api/controls \
   <tr><td><code>target_temperature</code></td><td>14 a 28 °C, en grados enteros (los medios grados se redondean)</td></tr>
   <tr><td><code>frost_protection_active</code>, <code>frost_protection_temperature</code></td><td><code>true</code> / <code>false</code>, 4 a 10 °C</td></tr>
   <tr><td><code>room_temperature_offset</code></td><td>-4,0 a +4,0 °C</td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>1 a 4 (firmware 2.25, 2.28 y 2.29)</td></tr>
+  <tr><td><code>eco_mode</code></td><td><code>true</code> / <code>false</code>, en las estufas que tienen modo eco</td></tr>
+  <tr><td><code>bake_target_temperature</code></td><td>130 a 340 °C, horno (DOMO BACK)</td></tr>
   <tr><td><code>convectionFan1Active</code>, <code>convectionFan1Level</code>, <code>convectionFan1Area</code> (y <code>Fan2</code>)</td><td>MultiAir: encendido/apagado, 0 = auto o 1 a 5, ajuste de -30 a +30 %</td></tr>
 </table>
 </div>

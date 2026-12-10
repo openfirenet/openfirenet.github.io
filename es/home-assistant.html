@@ -130,13 +130,23 @@
   <tr><th>Tipo</th><th>Entidades incluidas</th></tr>
   <tr><td>Termostato</td><td>Encendido/apagado, temperatura de consigna (14 a 28 °C), modo (manual, automático, confort), potencia de calefacción (30 a 100 %)</td></tr>
   <tr><td>Ventiladores</td><td>MultiAir 1 y 2: encendido/apagado, automático o velocidades 1 a 5, corrección de convección. Habilitados por defecto en <a href="compatibility.html">modelos equipados de serie</a>; en otros modelos con la opción instalada, marque „Mi estufa tiene MultiAir“ en <b>Configurar</b> de la integración (desde la versión 2.8)</td></tr>
-  <tr><td>Interruptores</td><td>Programación horaria semanal, protección antihielo, modo eco (en estufas compatibles)</td></tr>
+  <tr><td>Interruptores</td><td>Encendido (encendido/apagado, como el termostato), programación horaria semanal, protección antihielo, modo eco (en estufas compatibles)</td></tr>
   <tr><td>Horario</td><td>Botón para transferir la planificación de Home Assistant a la estufa; horas de inicio y fin para cada franja (desactivadas por defecto; 14 entidades en lugar de 28 en firmware 2.25)</td></tr>
-  <tr><td>Valores numéricos</td><td>Temperatura reducida, temperatura antihielo, calibración de sonda ambiente, temperatura del horno (DOMO BACK)</td></tr>
-  <tr><td>Sensores</td><td>Temperatura ambiente, llama y placa base, consumo de pellets, horas de servicio, cuenta atrás de mantenimiento, potencia real, velocidad de ventilador y sinfín, estado de la estufa, señal Wi-Fi, compuertas de aire</td></tr>
-  <tr><td>Diagnóstico</td><td>Enlace con la estufa, combustión en marcha, avería de estufa, tapa del depósito abierta, modo eco disponible, códigos de error y aviso</td></tr>
+  <tr><td>Valores numéricos</td><td>Potencia de calefacción, temperatura reducida, temperatura antihielo, calibración de sonda ambiente, nivel de potencia del termostato (1 a 4, firmware 2.25, 2.28 y 2.29, firmware del pincho 5.4 o posterior), temperatura del horno (DOMO BACK)</td></tr>
+  <tr><td>Sensores</td><td>Temperatura ambiente, temperatura objetivo, llama y placa base, consumo de pellets, horas de servicio, horas de funcionamiento con leña (estufas mixtas), cuenta atrás de mantenimiento, potencia real, velocidad de ventilador y sinfín, estado de la estufa, señal Wi-Fi, compuertas de aire, motor de inserción y su corriente (estufas que los comunican)</td></tr>
+  <tr><td>Diagnóstico</td><td>Enlace con la estufa, combustión en marcha, avería de estufa, tapa del depósito abierta, solicitud externa, modo eco disponible, encendidos, ciclos de encendido/apagado, códigos de error y aviso</td></tr>
+  <tr><td>Actualización</td><td>Firmware: el firmware instalado en el pincho y la última versión publicada, que se puede instalar desde Home Assistant (ver <a href="#firmware-update">más abajo</a>)</td></tr>
 </table>
 </div>
+
+<h2 id="firmware-update">Actualización del firmware</h2>
+<p>La entidad <b>Firmware</b> muestra el firmware instalado en el pincho y la última versión publicada, y aparece en <b>Ajustes &gt; Actualizaciones</b> cuando hay una más reciente. Su botón <b>Instalar</b> descarga la versión, comprueba su firma y su suma de verificación y la envía al pincho por Wi-Fi.</p>
+<ul>
+  <li>El pincho debe poder abrir una conexión TCP hacia Home Assistant (revise el cortafuegos si el pincho está en otra red).</li>
+  <li>Si definió una contraseña de actualización con el instalador, introdúzcala en <b>Configurar</b> de la integración, en «Contraseña de actualización inalámbrica».</li>
+  <li>La instalación se rechaza mientras la estufa no esté apagada, porque el pincho se reinicia.</li>
+  <li>Un pincho cuyo espacio de actualización es demasiado pequeño para el nuevo firmware necesita antes una instalación por USB con el <a href="download.html">instalador</a>; el mensaje de error lo indica.</li>
+</ul>
 
 <h2 id="card">Tarjeta para panel (Lovelace)</h2>
 <p><a href="https://github.com/homeassistant-fr-ecosystem/open-firenet-card">Open Firenet Card</a> es una tarjeta Lovelace desarrollada por Sylvain Guernion (<a href="https://github.com/sguernion">@sguernion</a>). Reúne el estado de la estufa, temperaturas y consumo en una vista unificada con mandos directos. Para instalarla, agregue su repositorio a HACS como repositorio personalizado con categoría <b>Panel de control</b>.</p>
@@ -149,7 +159,7 @@
   <li>En Home Assistant, abra <b>Ajustes &gt; Dispositivos y servicios &gt; Ayudantes</b> y pulse <b>Crear ayudante</b>.</li>
   <li>Seleccione <b>Horario</b> y defina un nombre (ej. „Estufa“).</li>
   <li>Dibuje las franjas horarias arrastrando el ratón sobre la vista semanal. Haga clic sobre una franja para afinar las horas de inicio y fin o borrarla.</li>
-  <li>Establezca un máximo de <b>dos franjas por día</b> (límite físico de la estufa). Los días sin franjas indican que la estufa permanecerá apagada ese día.</li>
+  <li>Establezca un máximo de <b>dos franjas por día</b> (una en firmware 2.25), lo que la estufa puede guardar. Los días sin franjas indican que la estufa permanecerá apagada ese día.</li>
 </ol>
 
 <h3>2. Asigne el horario en la integración</h3>
@@ -175,7 +185,7 @@
 
 <h3>Aspectos importantes</h3>
 <ul>
-  <li><b>Más de dos franjas en un día:</b> la transferencia se rechaza informando del día infractor y no se aplica ningún cambio a la estufa.</li>
+  <li><b>Más de dos franjas en un día</b> (más de una en firmware 2.25): la transferencia se rechaza informando del día infractor y no se aplica ningún cambio a la estufa.</li>
   <li><b>Franja horaria hasta medianoche:</b> se ajusta automáticamente a las 23:59 para adecuarse al formato de la estufa.</li>
   <li><b>Borrar la programación de la estufa:</b> elimine las franjas en Home Assistant y pulse el botón de transferencia.</li>
   <li><b>El ayudante Horario no enciende por sí mismo:</b> sirve únicamente como plantilla de configuración estática para la estufa; su estado encendido/apagado en tiempo real no es utilizado por la integración.</li>

@@ -128,20 +128,20 @@
     <table>
       <tr><th>Sistema</th><th>Archivo</th></tr>
       <tr><td>Windows</td><td><code>open-firenet-installer-windows-x86_64.exe</code></td></tr>
-      <tr><td>macOS (Apple Silicon)</td><td><code>open-firenet-installer-macos-arm64</code></td></tr>
-      <tr><td>macOS (Intel)</td><td><code>open-firenet-installer-macos-x86_64</code></td></tr>
-      <tr><td>Linux</td><td><code>open-firenet-installer-linux-x86_64.AppImage</code> o paquete <code>.deb</code></td></tr>
+      <tr><td>macOS (Apple Silicon)</td><td><code>open-firenet-installer-macos-arm64.dmg</code></td></tr>
+      <tr><td>macOS (Intel)</td><td><code>open-firenet-installer-macos-x86_64.dmg</code></td></tr>
+      <tr><td>Linux</td><td><code>open-firenet-installer-linux-x86_64.AppImage</code>, o <code>open-firenet-installer-linux-amd64.deb</code> para Debian, Ubuntu y Mint</td></tr>
     </table>
     </div>
     <div class="note">
       <p><b>El sistema operativo puede emitir un aviso en el primer inicio.</b> La aplicación no está firmada con un certificado de desarrollador comercial de pago, por lo que Windows y macOS no la reconocen por defecto. Es algo previsto.</p>
       <ul>
         <li><b>Windows:</b> pantalla azul „Windows protegió su PC“ (Microsoft Defender SmartScreen). Haga clic en <b>Más información</b> y luego en <b>Ejecutar de todas formas</b>.</li>
-        <li><b>macOS:</b> el archivo es un programa estándar. En el Terminal, hágalo ejecutable con <code>chmod +x</code> seguido de su nombre y ábralo. Si macOS impide su apertura, acceda a <b>Ajustes del Sistema &gt; Privacidad y seguridad</b> y pulse <b>Abrir de todos modos</b>.</li>
+        <li><b>macOS:</b> abra el archivo <code>.dmg</code> y arrastre <b>Open Firenet Installer</b> a <b>Aplicaciones</b>. Si macOS impide su apertura, acceda a <b>Ajustes del Sistema &gt; Privacidad y seguridad</b> y pulse <b>Abrir de todos modos</b>.</li>
       </ul>
       <p>Para comprobar la autenticidad del archivo descargado, compare su suma SHA-256 con el archivo <code>SHA256SUMS</code> publicado en cada versión.</p>
     </div>
-    <p>En Linux, su usuario debe formar parte del grupo <code>dialout</code> (o <code>uucp</code>) para acceder a los puertos serie USB. Si la placa no es detectada, mantenga presionado el botón BOOT mientras la enchufa.</p>
+    <p>En Linux, el instalador necesita Ubuntu 22.04, Debian 12, Linux Mint 21 o posterior. Haga ejecutable el AppImage, en sus propiedades o con <code>chmod +x open-firenet-installer-linux-x86_64.AppImage</code>, y ábralo; o instale el paquete <code>.deb</code>. Su usuario debe formar parte del grupo <code>dialout</code> (o <code>uucp</code>) para acceder a los puertos serie USB. Si la placa no es detectada, mantenga presionado el botón BOOT mientras la enchufa.</p>
   </li>
   <li>
     <h3>Conecte el pincho a su red Wi-Fi</h3>
@@ -158,7 +158,7 @@
   <li>
     <h3>Conéctelo a la estufa</h3>
     <p>Conecte el puerto USB nativo de la placa a la toma USB de la estufa y apague y vuelva a encender la estufa con el interruptor principal. Tras aproximadamente un minuto, abra <code>http://open-firenet.local</code> (o la dirección IP indicada en la pestaña Detección de red del instalador).</p>
-    <p>La página mostrará el modelo de su estufa y su estado operativo. Incluye tres pestañas: <b>Estufa</b> (panel principal y controles), <b>Pincho</b> (Wi-Fi, MQTT, reinicio) y <b>Diagnóstico</b> (comunicación con la estufa, registro de tramas, todos los valores). Si aparece un aviso indicando que el pincho no está conectado a la estufa, consulte la sección de <a href="troubleshooting.html">Solución de problemas</a>.</p>
+    <p>La página mostrará el modelo de su estufa y su estado operativo. Incluye tres pestañas: <b>Estufa</b> (panel principal y controles), <b>Pincho</b> (con sus propias pestañas: Red, MQTT, Sistema, Pantalla) y <b>Diagnósticos</b> (comunicación con la estufa, registro de tramas, todos los valores). Si aparece un aviso indicando que el pincho no está conectado a la estufa, consulte la sección de <a href="troubleshooting.html">Solución de problemas</a>.</p>
   </li>
 </ol>
 

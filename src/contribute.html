@@ -8,7 +8,7 @@
 <p><a class="btn" href="https://github.com/openfirenet/open-firenet/issues/new/choose">Open an "It works on my stove" report</a></p>
 <p>Reports are most wanted for:</p>
 <ul>
-  <li>stoves on firmware <b>2.30</b> (one report so far), on <b>2.25</b> (one stove so far; starting the stove has not been tried);</li>
+  <li>stoves on firmware <b>2.30</b> (one report so far), on <b>2.25</b> (few reports so far; the frost protection temperature and the thermostat power level have not been tried);</li>
   <li>models that are not in the <a href="compatibility.html">compatibility list</a>;</li>
   <li>boards that are not in the <a href="hardware.html">hardware list</a>.</li>
 </ul>
@@ -51,7 +51,7 @@
   <li><b>Open an issue first</b>, or comment on an existing one, to agree on what to do before you spend time on it.</li>
   <li><b>One branch per change</b>, named after the issue: <code>fix/42-short-description</code> or <code>feat/42-short-description</code>.</li>
   <li><b>Run the tests.</b> In the firmware repository, <code>./test/build_and_test.sh</code> runs them all on your computer, without any hardware: the protocol, a simulated stove, the API description and the translations.</li>
-  <li><b>Add a line to <code>CHANGELOG.md</code></b> under "Non publié", in English, written for users: what changes for them, not how it is coded.</li>
+  <li><b>Add a line to <code>CHANGELOG.md</code></b> under <code>## Unreleased</code>, in English, written for users: what changes for them, not how it is coded.</li>
   <li><b>Open a pull request</b> whose description starts with <code>Fixes #42</code> (or <code>Refs #42</code> for a partial change). The checks run by themselves.</li>
 </ol>
 <p>Commit messages start with <code>feat:</code>, <code>fix:</code>, <code>docs:</code> or <code>chore:</code>: the release script reads them to choose the next version number.</p>

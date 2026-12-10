@@ -99,7 +99,7 @@
 </header>
 <main>
 <h1>API reference</h1>
-<p class="lead">Every endpoint of the bridge, with its fields, types, units and ranges. Generated from the <a href="openapi.yaml">OpenAPI description</a> of firmware 5.0.0.</p>
+<p class="lead">Every endpoint of the bridge, with its fields, types, units and ranges. Generated from the <a href="openapi.yaml">OpenAPI description</a> of firmware 5.4.0.</p>
 <p>Local REST API of the Open Firenet bridge, the ESP32-S3 that replaces the RIKA Firenet stick. It is served on your network at <code>http://open-firenet.local</code> (or the bridge's IP address), without key or account.</p>
 <p>Units are natural ones: temperatures in °C, power in percent, readable mode names.</p>
 <p><b>Field names.</b> Only the recommended names are described here, the ones used by the Home Assistant integration and by MQTT. For historical reasons the bridge also accepts older aliases in commands (for example <code>tempRoomTarget</code> for <code>target_temperature</code>, or the plain-text form <code>onOff=1; heatingPower=70;</code>), and <code>GET /api/controls</code> also returns the settings under the stove's own names and units (<code>onOff</code>, <code>tempRoomTarget</code> in tenths of a degree...). New code should not rely on them.</p>
@@ -114,6 +114,8 @@
   <tr><td><a href="#post-api-controls"><span class="method post">POST</span> <code>/api/controls</code></a></td><td>Change settings</td></tr>
   <tr><td><a href="#get-api-schedule"><span class="method get">GET</span> <code>/api/schedule</code></a></td><td>Weekly heating schedule</td></tr>
   <tr><td><a href="#post-api-schedule"><span class="method post">POST</span> <code>/api/schedule</code></a></td><td>Change the weekly heating schedule</td></tr>
+  <tr><td><a href="#get-api-ethernet"><span class="method get">GET</span> <code>/api/ethernet</code></a></td><td>Ethernet board setting</td></tr>
+  <tr><td><a href="#post-api-ethernet"><span class="method post">POST</span> <code>/api/ethernet</code></a></td><td>Choose the Ethernet board, applied after restart</td></tr>
   <tr><td><a href="#get-api-mqtt"><span class="method get">GET</span> <code>/api/mqtt</code></a></td><td>MQTT settings and connection status</td></tr>
   <tr><td><a href="#post-api-mqtt"><span class="method post">POST</span> <code>/api/mqtt</code></a></td><td>Change the MQTT settings</td></tr>
   <tr><td><a href="#get-api-version"><span class="method get">GET</span> <code>/api/version</code></a></td><td>Firmware version of the bridge</td></tr>
@@ -201,6 +203,27 @@
 </div>
 <h2 id="bridge">Bridge</h2>
 <p>Settings and maintenance of the bridge itself</p>
+<div class="endpoint" id="get-api-ethernet">
+<h3><span class="method get">GET</span> <code>/api/ethernet</code></h3>
+<p><b>Ethernet board setting</b></p>
+<h4>Answer 200 <small>Saved board and whether a restart is needed</small></h4>
+<p>Fields: see <a href="#schema-ethernet">Ethernet</a>.</p>
+</div>
+<div class="endpoint" id="post-api-ethernet">
+<h3><span class="method post">POST</span> <code>/api/ethernet</code></h3>
+<p><b>Choose the Ethernet board, applied after restart</b></p>
+<p>Explicit opt-in before driving the W5500 pins. Wi-Fi station is disabled in Ethernet mode; the setup hotspot opens after 20 seconds without wired connectivity. Saved Wi-Fi credentials are retained.</p>
+<h4>Request body <small>application/x-www-form-urlencoded</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>board</code> <span class="req">required</span></td><td><code>none</code> | <code>waveshare_s3_eth</code></td><td></td></tr>
+</table>
+</div>
+<h4>Answer 200 <small>Saved setting</small></h4>
+<p>Fields: see <a href="#schema-ethernet">Ethernet</a>.</p>
+<h4>Answer 400 <small>Unknown or missing board</small></h4>
+</div>
 <div class="endpoint" id="get-api-mqtt">
 <h3><span class="method get">GET</span> <code>/api/mqtt</code></h3>
 <p><b>MQTT settings and connection status</b></p>
@@ -246,7 +269,7 @@
 <div class="endpoint" id="post-api-wifi">
 <h3><span class="method post">POST</span> <code>/api/wifi</code></h3>
 <p><b>Set the Wi-Fi network, then restart</b></p>
-<p>Sent by the setup form. Answers an HTML confirmation page (it has to work in captive portal browsers), then the bridge restarts on that network.</p>
+<p>Sent by the setup form. Answers an HTML confirmation page (it has to work in captive portal browsers), then the bridge restarts on that network. Saving credentials also selects Wi-Fi instead of Ethernet.</p>
 <h4>Request body <small>application/x-www-form-urlencoded</small></h4>
 <div class="table-wrap">
 <table class="fields">
@@ -512,6 +535,14 @@
   <tr><td><code>mqtt_disconnects</code></td><td>integer</td><td>Connections to the broker lost since boot</td></tr>
 </table>
 </div>
+<h3 id="schema-ethernet">Ethernet</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>board</code></td><td><code>none</code> | <code>waveshare_s3_eth</code></td><td></td></tr>
+  <tr><td><code>restart_needed</code></td><td>boolean</td><td></td></tr>
+</table>
+</div>
 <h3 id="schema-state">State</h3>
 <div class="table-wrap">
 <table class="fields">
@@ -520,7 +551,10 @@
   <tr><td><code>stove</code> <span class="req">required</span></td><td><a href="#schema-stove">Stove</a></td><td></td></tr>
   <tr><td><code>sensors</code> <span class="req">required</span></td><td><a href="#schema-sensors">Sensors</a></td><td></td></tr>
   <tr><td><code>controls</code> <span class="req">required</span></td><td><a href="#schema-controlsstate">ControlsState</a></td><td></td></tr>
-  <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code></td><td><code>AP</code> while the bridge is in setup mode</td></tr>
+  <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>OFF</code></td><td>Wi-Fi mode: AP during setup, STA on the home Wi-Fi, OFF in Ethernet mode without the recovery hotspot</td></tr>
+  <tr><td><code>network_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>ETH</code> | <code>OFF</code></td><td>Active network interface; Ethernet takes priority over the recovery hotspot</td></tr>
+  <tr><td><code>ethernet_enabled</code></td><td>boolean</td><td>Running in Ethernet mode, including while the recovery hotspot is open</td></tr>
+  <tr><td><code>ethernet_connected</code></td><td>boolean</td><td>W5500 has an IP address</td></tr>
   <tr><td><code>wifi_power_saving</code></td><td>boolean</td><td>Whether Wi-Fi power saving is on, see <code>/api/wifi_power_saving</code></td></tr>
   <tr><td><code>ip</code></td><td>string</td><td></td></tr>
   <tr><td><code>wifi_connected</code></td><td>boolean</td><td></td></tr>
@@ -530,6 +564,7 @@
   <tr><td><code>version_frame</code></td><td><code>V3</code> | <code>V28</code> | <code>V1</code> | <code>?</code></td><td>Protocol variant the stove answered: <code>V3</code> (firmware 2.29), <code>V28</code> (2.28), <code>V1</code> (2.26 / 2.27)</td></tr>
   <tr><td><code>generation</code></td><td>integer</td><td></td></tr>
   <tr><td><code>schedule_slots_per_day</code></td><td>integer</td><td>How many heating time slots a day the stove takes: 2, or 1 for a stove with firmware 2.25</td></tr>
+  <tr><td><code>numeric_link</code></td><td>boolean</td><td>True for a stove with firmware 2.25 or older, linked through its numeric codes. Its <code>error_code</code> has its own bit layout, see PROTOCOL.md</td></tr>
   <tr><td><code>usb</code> <span class="req">required</span></td><td>object</td><td>USB link diagnostics</td></tr>
   <tr><td><code>mqtt</code></td><td>object</td><td></td></tr>
   <tr><td><code>health</code></td><td><a href="#schema-health">Health</a></td><td></td></tr>
@@ -607,6 +642,9 @@
   <tr><td><code>power_actual_percent</code></td><td>integer</td><td>Power the stove really runs at. In comfort mode the stove sets it itself, whatever <code>power_percent</code> says. 0 when it is not heating.</td></tr>
   <tr><td><code>air_flaps_percent</code></td><td>number or <code>null</code></td><td></td></tr>
   <tr><td><code>air_flaps_target_percent</code></td><td>number or <code>null</code></td><td></td></tr>
+  <tr><td><code>external_request</code></td><td>boolean or <code>null</code></td><td>External request input of the stove (room thermostat or interlock contact), as the stove reports it; null until the stove has sent it</td></tr>
+  <tr><td><code>ignition_count</code></td><td>integer or <code>null</code></td><td>Ignitions in the stove's life (its Info menu); null until the stove has sent it</td></tr>
+  <tr><td><code>on_off_cycles</code></td><td>integer or <code>null</code></td><td>On / off cycles of the stove (its Info menu); null until the stove has sent it</td></tr>
 </table>
 </div>
 <h3 id="schema-controlsstate">ControlsState</h3>
@@ -631,6 +669,7 @@
   <tr><td><code>frost_protection_temperature</code></td><td>number</td><td>°C</td></tr>
   <tr><td><code>bake_target_temperature</code></td><td>integer</td><td>°C (DOMO BACK only)</td></tr>
   <tr><td><code>room_temperature_offset</code></td><td>number</td><td>Room sensor calibration in °C</td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer or <code>null</code></td><td>Thermostat power level, 1 to 4 (firmware 2.25, 2.28 and 2.29); null until the stove has sent it</td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
   <tr><td><code>eco_mode_possible</code></td><td>boolean</td><td>Whether the stove allows eco mode right now</td></tr>
 </table>
@@ -652,6 +691,7 @@
   <tr><td><code>bake_target_temperature</code></td><td>integer</td><td></td></tr>
   <tr><td><code>room_temperature_offset</code></td><td>number</td><td></td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer or <code>null</code></td><td>Thermostat power level, 1 to 4 (firmware 2.25, 2.28 and 2.29); null until the stove has sent it</td></tr>
   <tr><td><i>other fields</i></td><td></td><td>Not described here.</td></tr>
 </table>
 </div>
@@ -671,6 +711,7 @@
   <tr><td><code>room_temperature_offset</code></td><td>number, -4 to 4</td><td>°C</td></tr>
   <tr><td><code>bake_target_temperature</code></td><td>integer, 130 to 340</td><td>°C (DOMO BACK only)</td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer, 1 to 4</td><td>Thermostat power level (firmware 2.25, 2.28 and 2.29)</td></tr>
   <tr><td><code>convection_fan1_active</code></td><td>boolean</td><td></td></tr>
   <tr><td><code>convection_fan1_level</code></td><td>integer, 0 to 5</td><td>0 = automatic</td></tr>
   <tr><td><code>convection_fan1_area</code></td><td>integer, -30 to 30</td><td></td></tr>
@@ -730,7 +771,7 @@
   <tr><td><code>ca_set</code></td><td>boolean</td><td>Whether an authority certificate is stored (it is not returned)</td></tr>
   <tr><td><code>tls_error</code></td><td>integer</td><td>Last error code of the TLS layer, 0 when none (diagnostics)</td></tr>
   <tr><td><code>connected</code></td><td>boolean</td><td></td></tr>
-  <tr><td><code>status</code></td><td><code>disabled</code> | <code>connected</code> | <code>connecting</code> | <code>waiting for Wi-Fi</code> | <code>broker unreachable</code> | <code>connection lost</code> | <code>certificate not trusted</code> | <code>secure connection failed</code> | <code>refused: wrong user or password</code> | <code>refused by the broker</code></td><td></td></tr>
+  <tr><td><code>status</code></td><td><code>disabled</code> | <code>connected</code> | <code>connecting</code> | <code>waiting for network</code> | <code>broker unreachable</code> | <code>connection lost</code> | <code>certificate not trusted</code> | <code>secure connection failed</code> | <code>refused: wrong user or password</code> | <code>refused by the broker</code></td><td></td></tr>
 </table>
 </div>
 <h3 id="schema-mqttcommand">MqttCommand</h3>

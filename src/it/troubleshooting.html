@@ -1,4 +1,4 @@
-<!-- source: 1d30c65e3242 -->
+<!-- source: 9f0d1763ad9d -->
 <!-- title: Risoluzione problemi - Open Firenet -->
 <!-- description: Cosa verificare quando il bridge Open Firenet non si collega alla stufa, non è raggiungibile o un aggiornamento fallisce, e come segnalare un problema. -->
 <h1>Risoluzione problemi</h1>
@@ -32,6 +32,11 @@
 </details>
 
 <details>
+  <summary>Firmware 2.28 o 2.29: nessuna icona Wi-Fi sul display della stufa, o i comandi falliscono dopo che la stufa ha reimpostato il collegamento</summary>
+  <p>Prima del firmware 5.4.0 del bridge, il bridge inviava il suo stato Wi-Fi alla stufa (l'icona Wi-Fi sul display della stufa) una sola volta, e solo quando otteneva l'indirizzo dopo che il collegamento con la stufa era attivo. E quando la stufa reimpostava il collegamento mentre il bridge restava alimentato, i comandi potevano fallire fino al riavvio del bridge. Aggiornate il bridge al firmware 5.4.0 o successivo.</p>
+</details>
+
+<details>
   <summary>La pagina mostra "In attesa della stufa" e i valori sono disattivati</summary>
   <p>Il bridge non ha ancora ricevuto dati dalla stufa. Subito dopo l'accensione questo comportamento è normale per qualche secondo. Se persiste, leggete il banner di avviso in alto.</p>
 </details>
@@ -48,7 +53,7 @@
 
 <details>
   <summary>La pagina mostra "Il bridge non risponde sotto questo nome"</summary>
-  <p>A partire dal firmware 4.0 il bridge risponde solo al suo indirizzo IP e a <code>open-firenet.local</code>. Se aprite la pagina con un altro nome, ad esempio quello assegnato dal router (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) o un vostro dominio, compare questo avviso con un collegamento al relativo indirizzo IP.</p>
+  <p>A partire dal firmware 4.0 il bridge risponde solo al suo indirizzo IP, a un nome senza punto (<code>open-firenet</code>), a un nome <code>.local</code> come <code>open-firenet.local</code> e ai nomi aggiunti nella sua pagina. Se aprite la pagina con un altro nome, ad esempio quello assegnato dal router (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) o un vostro dominio, compare questo avviso con un collegamento al relativo indirizzo IP.</p>
   <ul>
     <li>Seguite il collegamento, aprite la scheda Bridge, Rete, sezione "Accesso alla pagina", e aggiungete il nome desiderato (uno per riga, massimo 8). Il bridge risponderà immediatamente anche a tale indirizzo.</li>
     <li>Ogni nome deve contenere almeno un punto. L'inserimento di <code>example.org</code> abilita anche <code>stufa.example.org</code>.</li>
@@ -61,6 +66,11 @@
   <p>Quando non riesce a connettersi al Wi-Fi, il bridge entra in modalità configurazione creando la rete <code>Open-Firenet-Setup</code>. Collegatevi ad essa e reinserite i dati della vostra rete. Sono supportate esclusivamente le reti a 2,4 GHz.</p>
   <p>Dal firmware 4.0 il bridge si riconnette automaticamente: dopo una disconnessione continua a ritentare, e se si avvia prima del router (ad esempio dopo un'interruzione di corrente), esce dalla modalità di configurazione non appena la rete risponde. Con versioni precedenti rimane offline fino al riavvio: scollegetelo, ricollegatelo e procedete all'aggiornamento.</p>
   <p>Dal firmware 4.0, se è impostata una password Wi-Fi, il bridge si connette solo a reti protette (WPA o superiore): non si collegherà più a reti aperte o protette dal vecchio WEP che condividano lo stesso SSID.</p>
+</details>
+
+<details>
+  <summary>Ethernet via cavo: il bridge non ottiene un indirizzo</summary>
+  <p>In modalità Ethernet (scheda Waveshare ESP32-S3-ETH), quando il cavo non ottiene un indirizzo entro 20 secondi, il bridge apre la rete <code>Open-Firenet-Setup</code>. Collegatevi per aprire la pagina su <code>http://192.168.4.1</code>, poi controllate il cavo o tornate al Wi-Fi con l'impostazione Connessione in Bridge &gt; Rete. La rete si chiude da sola appena l'Ethernet ottiene un indirizzo. Salvare una rete Wi-Fi dalla pagina o dall'installer riporta anch'esso al Wi-Fi.</p>
 </details>
 
 <details>
@@ -79,6 +89,11 @@
     <li><b>macOS:</b> dopo l'avviso aprite <b>Impostazioni di Sistema</b>, andate in <b>Privacy e sicurezza</b>, scorrete fino alla sezione Sicurezza e fate clic su <b>Apri comunque</b>.</li>
   </ul>
   <p>Scaricate l'installer esclusivamente dalla <a href="https://github.com/openfirenet/open-firenet-installer/releases">pagina dei rilasci</a>. Per verificare l'integrità del file, confrontate il suo hash SHA-256 con il file <code>SHA256SUMS</code> pubblicato insieme alla release.</p>
+</details>
+
+<details>
+  <summary>Linux: l'installer non si avvia, con "GLIBC_2.43 not found" o "Illegal instruction"</summary>
+  <p>Gli installer precedenti alla 1.14.1 non si avviavano su sistemi più vecchi di qualche mese, come Linux Mint 22 o Ubuntu 24.04 ("GLIBC_2.43 not found"), e si chiudevano con "Illegal instruction" sui processori anteriori al 2013 circa appena si collegavano a GitHub. Scaricate l'installer 1.14.1 o successivo dalla <a href="download.html">pagina di download</a>. Serve Ubuntu 22.04, Debian 12, Linux Mint 21 o successivo.</p>
 </details>
 
 <details>

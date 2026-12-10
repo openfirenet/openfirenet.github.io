@@ -99,7 +99,7 @@
 </header>
 <main>
 <h1>Referencia de la API</h1>
-<p class="lead">Todos los endpoints del pincho, con sus campos, tipos, unidades y rangos. Generada a partir de la <a href="../openapi.yaml">descripción OpenAPI</a> del firmware 5.0.0.</p>
+<p class="lead">Todos los endpoints del pincho, con sus campos, tipos, unidades y rangos. Generada a partir de la <a href="../openapi.yaml">descripción OpenAPI</a> del firmware 5.4.0.</p>
 <p>API REST local del pincho Open Firenet, el ESP32-S3 que sustituye al pincho RIKA Firenet. Se sirve en su red en la dirección <code>http://open-firenet.local</code> (o en la dirección IP del pincho), sin clave API ni cuenta.</p>
 <p>Las unidades son naturales: temperaturas en °C, potencia en porcentaje, nombres legibles de modos.</p>
 <p><b>Nombres de campos.</b> Solo se describen aquí los nombres recomendados, los que utilizan la integración de Home Assistant y MQTT. Por razones históricas, el pincho también acepta alias antiguos en los comandos (por ejemplo <code>tempRoomTarget</code> para <code>target_temperature</code>, o la forma de texto <code>onOff=1; heatingPower=70;</code>), y <code>GET /api/controls</code> devuelve también los ajustes bajo los nombres y unidades propios de la estufa (<code>onOff</code>, <code>tempRoomTarget</code> en décimas de grado...). El código nuevo no debe basarse en ellos.</p>
@@ -114,6 +114,8 @@
   <tr><td><a href="#post-api-controls"><span class="method post">POST</span> <code>/api/controls</code></a></td><td>Modificar ajustes</td></tr>
   <tr><td><a href="#get-api-schedule"><span class="method get">GET</span> <code>/api/schedule</code></a></td><td>Horario semanal de calefacción</td></tr>
   <tr><td><a href="#post-api-schedule"><span class="method post">POST</span> <code>/api/schedule</code></a></td><td>Modificar el horario semanal de calefacción</td></tr>
+  <tr><td><a href="#get-api-ethernet"><span class="method get">GET</span> <code>/api/ethernet</code></a></td><td>Ajuste de la placa Ethernet</td></tr>
+  <tr><td><a href="#post-api-ethernet"><span class="method post">POST</span> <code>/api/ethernet</code></a></td><td>Elegir la placa Ethernet, se aplica tras el reinicio</td></tr>
   <tr><td><a href="#get-api-mqtt"><span class="method get">GET</span> <code>/api/mqtt</code></a></td><td>Ajustes de MQTT y estado de la conexión</td></tr>
   <tr><td><a href="#post-api-mqtt"><span class="method post">POST</span> <code>/api/mqtt</code></a></td><td>Modificar los ajustes de MQTT</td></tr>
   <tr><td><a href="#get-api-version"><span class="method get">GET</span> <code>/api/version</code></a></td><td>Versión de firmware del pincho</td></tr>
@@ -201,6 +203,27 @@
 </div>
 <h2 id="bridge">Pincho</h2>
 <p>Ajustes y mantenimiento del propio pincho</p>
+<div class="endpoint" id="get-api-ethernet">
+<h3><span class="method get">GET</span> <code>/api/ethernet</code></h3>
+<p><b>Ajuste de la placa Ethernet</b></p>
+<h4>Respuesta 200 <small>Placa guardada y si hace falta un reinicio</small></h4>
+<p>Campos: ver <a href="#schema-ethernet">Ethernet</a>.</p>
+</div>
+<div class="endpoint" id="post-api-ethernet">
+<h3><span class="method post">POST</span> <code>/api/ethernet</code></h3>
+<p><b>Elegir la placa Ethernet, se aplica tras el reinicio</b></p>
+<p>Consentimiento explícito antes de controlar los pines del W5500. En modo Ethernet el Wi-Fi cliente está desactivado; el punto de acceso de configuración se abre tras 20 segundos sin conexión por cable. Las credenciales Wi-Fi guardadas se conservan.</p>
+<h4>Cuerpo de la petición <small>application/x-www-form-urlencoded</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><code>board</code> <span class="req">obligatorio</span></td><td><code>none</code> | <code>waveshare_s3_eth</code></td><td></td></tr>
+</table>
+</div>
+<h4>Respuesta 200 <small>Ajuste guardado</small></h4>
+<p>Campos: ver <a href="#schema-ethernet">Ethernet</a>.</p>
+<h4>Respuesta 400 <small>Placa desconocida o ausente</small></h4>
+</div>
 <div class="endpoint" id="get-api-mqtt">
 <h3><span class="method get">GET</span> <code>/api/mqtt</code></h3>
 <p><b>Ajustes de MQTT y estado de la conexión</b></p>
@@ -246,7 +269,7 @@
 <div class="endpoint" id="post-api-wifi">
 <h3><span class="method post">POST</span> <code>/api/wifi</code></h3>
 <p><b>Configurar la red Wi-Fi y luego reiniciar</b></p>
-<p>Enviado por el formulario de configuración. Responde con una página HTML de confirmación (compatible con portales cautivos), y luego el pincho se reinicia en esa red.</p>
+<p>Enviado por el formulario de configuración. Responde con una página HTML de confirmación (debe funcionar en los navegadores de portal cautivo) y después el pincho se reinicia en esa red. Guardar credenciales también elige Wi-Fi en lugar de Ethernet.</p>
 <h4>Cuerpo de la petición <small>application/x-www-form-urlencoded</small></h4>
 <div class="table-wrap">
 <table class="fields">
@@ -512,6 +535,14 @@
   <tr><td><code>mqtt_disconnects</code></td><td>integer</td><td>Conexiones al bróker perdidas desde el arranque</td></tr>
 </table>
 </div>
+<h3 id="schema-ethernet">Ethernet</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><code>board</code></td><td><code>none</code> | <code>waveshare_s3_eth</code></td><td></td></tr>
+  <tr><td><code>restart_needed</code></td><td>boolean</td><td></td></tr>
+</table>
+</div>
 <h3 id="schema-state">State</h3>
 <div class="table-wrap">
 <table class="fields">
@@ -520,7 +551,10 @@
   <tr><td><code>stove</code> <span class="req">obligatorio</span></td><td><a href="#schema-stove">Stove</a></td><td></td></tr>
   <tr><td><code>sensors</code> <span class="req">obligatorio</span></td><td><a href="#schema-sensors">Sensors</a></td><td></td></tr>
   <tr><td><code>controls</code> <span class="req">obligatorio</span></td><td><a href="#schema-controlsstate">ControlsState</a></td><td></td></tr>
-  <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code></td><td><code>AP</code> mientras el pincho está en modo de configuración</td></tr>
+  <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>OFF</code></td><td>Modo Wi-Fi: AP durante la configuración, STA en el Wi-Fi de casa, OFF en modo Ethernet sin el punto de acceso de emergencia</td></tr>
+  <tr><td><code>network_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>ETH</code> | <code>OFF</code></td><td>Interfaz de red activa; Ethernet tiene prioridad sobre el punto de acceso de emergencia</td></tr>
+  <tr><td><code>ethernet_enabled</code></td><td>boolean</td><td>Funciona en modo Ethernet, también mientras el punto de acceso de emergencia está abierto</td></tr>
+  <tr><td><code>ethernet_connected</code></td><td>boolean</td><td>El W5500 tiene una dirección IP</td></tr>
   <tr><td><code>wifi_power_saving</code></td><td>boolean</td><td>Indica si el ahorro de energía Wi-Fi está activado, consulte <code>/api/wifi_power_saving</code></td></tr>
   <tr><td><code>ip</code></td><td>string</td><td></td></tr>
   <tr><td><code>wifi_connected</code></td><td>boolean</td><td></td></tr>
@@ -530,6 +564,7 @@
   <tr><td><code>version_frame</code></td><td><code>V3</code> | <code>V28</code> | <code>V1</code> | <code>?</code></td><td>Variante de protocolo respondida por la estufa: <code>V3</code> (firmware 2.29), <code>V28</code> (2.28), <code>V1</code> (2.26 / 2.27)</td></tr>
   <tr><td><code>generation</code></td><td>integer</td><td></td></tr>
   <tr><td><code>schedule_slots_per_day</code></td><td>integer</td><td>Cuántos tramos horarios de calefacción al día admite la estufa: 2, o 1 en estufas con firmware 2.25</td></tr>
+  <tr><td><code>numeric_link</code></td><td>boolean</td><td>True para una estufa con firmware 2.25 o anterior, conectada mediante sus códigos numéricos. Su <code>error_code</code> tiene su propia disposición de bits, ver PROTOCOL.md</td></tr>
   <tr><td><code>usb</code> <span class="req">obligatorio</span></td><td>objeto</td><td>Diagnósticos del enlace USB</td></tr>
   <tr><td><code>mqtt</code></td><td>objeto</td><td></td></tr>
   <tr><td><code>health</code></td><td><a href="#schema-health">Health</a></td><td></td></tr>
@@ -607,6 +642,9 @@
   <tr><td><code>power_actual_percent</code></td><td>integer</td><td>Potencia real a la que funciona la estufa. En modo confort la estufa la ajusta por sí misma, independientemente de lo que indique <code>power_percent</code>. 0 cuando no está calentando.</td></tr>
   <tr><td><code>air_flaps_percent</code></td><td>number o <code>null</code></td><td></td></tr>
   <tr><td><code>air_flaps_target_percent</code></td><td>number o <code>null</code></td><td></td></tr>
+  <tr><td><code>external_request</code></td><td>boolean o <code>null</code></td><td>Entrada de solicitud externa de la estufa (termostato de ambiente o contacto de enclavamiento), tal como la comunica la estufa; null hasta que la estufa la envíe</td></tr>
+  <tr><td><code>ignition_count</code></td><td>integer o <code>null</code></td><td>Encendidos a lo largo de la vida de la estufa (su menú Info); null hasta que la estufa los envíe</td></tr>
+  <tr><td><code>on_off_cycles</code></td><td>integer o <code>null</code></td><td>Ciclos de encendido / apagado de la estufa (su menú Info); null hasta que la estufa los envíe</td></tr>
 </table>
 </div>
 <h3 id="schema-controlsstate">ControlsState</h3>
@@ -631,6 +669,7 @@
   <tr><td><code>frost_protection_temperature</code></td><td>number</td><td>°C</td></tr>
   <tr><td><code>bake_target_temperature</code></td><td>integer</td><td>°C (solo DOMO BACK)</td></tr>
   <tr><td><code>room_temperature_offset</code></td><td>number</td><td>Calibración de la sonda de ambiente en °C</td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer o <code>null</code></td><td>Nivel de potencia del termostato, de 1 a 4 (firmware 2.25, 2.28 y 2.29); null hasta que la estufa lo envíe</td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
   <tr><td><code>eco_mode_possible</code></td><td>boolean</td><td>Indica si la estufa permite el modo eco en este momento</td></tr>
 </table>
@@ -652,6 +691,7 @@
   <tr><td><code>bake_target_temperature</code></td><td>integer</td><td></td></tr>
   <tr><td><code>room_temperature_offset</code></td><td>number</td><td></td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer o <code>null</code></td><td>Nivel de potencia del termostato, de 1 a 4 (firmware 2.25, 2.28 y 2.29); null hasta que la estufa lo envíe</td></tr>
   <tr><td><i>otros campos</i></td><td></td><td>No descritos aquí.</td></tr>
 </table>
 </div>
@@ -671,6 +711,7 @@
   <tr><td><code>room_temperature_offset</code></td><td>number, -4 a 4</td><td>°C</td></tr>
   <tr><td><code>bake_target_temperature</code></td><td>integer, 130 a 340</td><td>°C (solo DOMO BACK)</td></tr>
   <tr><td><code>eco_mode</code></td><td>boolean</td><td></td></tr>
+  <tr><td><code>thermostat_power_level</code></td><td>integer, 1 a 4</td><td>Nivel de potencia del termostato (firmware 2.25, 2.28 y 2.29)</td></tr>
   <tr><td><code>convection_fan1_active</code></td><td>boolean</td><td></td></tr>
   <tr><td><code>convection_fan1_level</code></td><td>integer, 0 a 5</td><td>0 = automático</td></tr>
   <tr><td><code>convection_fan1_area</code></td><td>integer, -30 a 30</td><td></td></tr>
@@ -730,7 +771,7 @@
   <tr><td><code>ca_set</code></td><td>boolean</td><td>Indica si hay un certificado de autoridad guardado (no se devuelve)</td></tr>
   <tr><td><code>tls_error</code></td><td>integer</td><td>Último código de error de la capa TLS, 0 si no hay ninguno (diagnósticos)</td></tr>
   <tr><td><code>connected</code></td><td>boolean</td><td></td></tr>
-  <tr><td><code>status</code></td><td><code>disabled</code> | <code>connected</code> | <code>connecting</code> | <code>waiting for Wi-Fi</code> | <code>broker unreachable</code> | <code>connection lost</code> | <code>certificate not trusted</code> | <code>secure connection failed</code> | <code>refused: wrong user or password</code> | <code>refused by the broker</code></td><td></td></tr>
+  <tr><td><code>status</code></td><td><code>disabled</code> | <code>connected</code> | <code>connecting</code> | <code>waiting for network</code> | <code>broker unreachable</code> | <code>connection lost</code> | <code>certificate not trusted</code> | <code>secure connection failed</code> | <code>refused: wrong user or password</code> | <code>refused by the broker</code></td><td></td></tr>
 </table>
 </div>
 <h3 id="schema-mqttcommand">MqttCommand</h3>

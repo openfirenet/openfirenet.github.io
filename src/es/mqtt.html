@@ -1,4 +1,4 @@
-<!-- source: d6358ed95530 -->
+<!-- source: 4f53cc40d0af -->
 <!-- title: MQTT - Open Firenet -->
 <!-- description: Publica el estado de una estufa de pellets RIKA en un bróker MQTT y contrólala desde Jeedom, openHAB, Node-RED, Domoticz o cualquier cliente MQTT. -->
 <h1>MQTT</h1>
@@ -24,8 +24,8 @@
 <table>
   <tr><th>Topic</th><th>Contenido</th></tr>
   <tr><td><code>openfirenet/availability</code></td><td><code>online</code> u <code>offline</code>. El bróker lo cambia automáticamente a <code>offline</code> cuando el pincho se desconecta.</td></tr>
-  <tr><td><code>openfirenet/state</code></td><td>Un mensaje JSON con los objetos <code>device</code>, <code>stove</code>, <code>sensors</code> y <code>controls</code>, con los mismos nombres y unidades que en la <a href="api.html">API REST</a>. Se envía ante cualquier cambio, con un máximo de 5 segundos y al menos una vez por minuto.</td></tr>
-  <tr><td><code>openfirenet/&lt;section&gt;/&lt;name&gt;</code></td><td>Los mismos valores enviados individualmente por topic, para sistemas que prefieren valores simples: <code>openfirenet/sensors/room_temperature</code>, <code>openfirenet/stove/state</code>, <code>openfirenet/controls/on</code>...</td></tr>
+  <tr><td><code>openfirenet/state</code></td><td>Un mensaje JSON con los objetos <code>device</code>, <code>health</code>, <code>stove</code>, <code>sensors</code>, <code>controls</code> y <code>schedule</code>, con los mismos nombres y unidades que en la <a href="api.html">API REST</a>. Se envía ante cualquier cambio, con un máximo de 5 segundos y al menos una vez por minuto.</td></tr>
+  <tr><td><code>openfirenet/&lt;section&gt;/&lt;name&gt;</code></td><td>Los mismos valores enviados individualmente por topic, para sistemas que prefieren valores simples: <code>openfirenet/sensors/room_temperature</code>, <code>openfirenet/stove/state</code>, <code>openfirenet/controls/on</code>, <code>openfirenet/schedule/heatTimeMon1</code>...</td></tr>
 </table>
 </div>
 <p>Todo se publica con el flag retain, por lo que cualquier cliente recibe los valores actuales en cuanto se suscribe. <code>openfirenet/device/connected</code> indica si el pincho está enlazado con la estufa; hasta entonces, solo se publican los valores de <code>device</code> y <code>health</code>.</p>
@@ -43,6 +43,7 @@
 </table>
 </div>
 <p>El resto de ajustes de la <a href="api.html">API REST</a> (protección antihielo, ventiladores MultiAir, programación horaria...) se aceptan del mismo modo y bajo los mismos nombres.</p>
+<p>Desde el firmware 4.4, los 14 tramos de la programación semanal se publican en <code>openfirenet/schedule/heatTimeMon1</code> a <code>openfirenet/schedule/heatTimeSun2</code>, y se escriben con los mismos nombres (<code>openfirenet/set/heatTimeMon1</code>...). Un tramo es un solo número: inicio <code>HHMM</code> por 10000, más fin <code>HHMM</code>; <code>6000800</code> es de 06:00 a 08:00, <code>0</code> un tramo vacío. En firmware 2.25 solo se usa el primer tramo de cada día.</p>
 <pre><code># 21 °C con el cliente por línea de comandos de Mosquitto
 mosquitto_pub -h 192.168.1.10 -u myuser -P mypassword \
   -t openfirenet/set/target_temperature -m 21
@@ -60,11 +61,12 @@ mosquitto_sub -h 192.168.1.10 -u myuser -P mypassword -t 'openfirenet/#' -v</cod
   <li>un termostato: encendido / apagado, temperatura objetivo y los modos manual / auto / confort como preajustes;</li>
   <li>la potencia de calefacción, las temperaturas reducida y antihielo, y la calibración de la sonda de ambiente;</li>
   <li>interruptores para el horario de calefacción, la protección antihielo y el modo eco;</li>
-  <li>los sensores: temperaturas, pellets consumidos, cuenta atrás de mantenimiento, estado y códigos de error y advertencia.</li>
+  <li>los sensores: temperaturas, potencia de calefacción real, velocidades del extractor de humos y del tornillo de alimentación, aletas de aire y su consigna, pellets consumidos, horas de funcionamiento con pellets, tiempo de funcionamiento con leña, cuenta atrás de mantenimiento, encendidos, ciclos de encendido/apagado, estado y códigos de error y advertencia;</li>
+  <li>sensores binarios: combustión activa, error de la estufa, solicitud externa y conectado (el pincho está conectado a la estufa).</li>
 </ul>
 <p>Home Assistant debe tener su integración MQTT conectada al mismo bróker. Al desmarcar la opción se eliminan las entidades.</p>
 <div class="note">
-  <p><b>Utilice una u otra.</b> Si ya utiliza la <a href="home-assistant.html">integración Open Firenet</a>, deje desactivada la detección MQTT: obtendría la estufa por duplicado. La integración sigue siendo la opción más completa: incluye además los ventiladores MultiAir, la programación semanal (copiada de un horario de Home Assistant) y la sonda de temperatura externa. Por MQTT los tramos pueden configurarse pero no se leen.</p>
+  <p><b>Utilice una u otra.</b> Si ya utiliza la <a href="home-assistant.html">integración Open Firenet</a>, deje desactivada la detección MQTT: obtendría la estufa por duplicado. La integración sigue siendo la opción más completa: incluye además los ventiladores MultiAir, la programación semanal (copiada de un horario de Home Assistant) y la sonda de temperatura externa. La detección no crea entidades para los tramos: solo se publican y se escriben en sus propios topics.</p>
 </div>
 
 <h2 id="tls">Conexión cifrada (TLS)</h2>

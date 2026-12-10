@@ -106,7 +106,7 @@
 <p><a class="btn" href="https://github.com/openfirenet/open-firenet/issues/new/choose">Bericht „It works on my stove“ erstellen</a></p>
 <p>Besonders gesucht sind Rückmeldungen zu:</p>
 <ul>
-  <li>Öfen mit Firmware <b>2.30</b> (bisher eine Rückmeldung), <b>2.25</b> (bisher ein Ofen; Zündung noch ungetestet);</li>
+  <li>Öfen mit Firmware <b>2.30</b> (bisher eine Rückmeldung), <b>2.25</b> (bisher wenige Rückmeldungen; Frostschutztemperatur und Thermostat-Leistungsstufe noch nicht ausprobiert);</li>
   <li>Modellen, die noch nicht in der <a href="compatibility.html">Kompatibilitätsliste</a> stehen;</li>
   <li>Platinen, die noch nicht in der <a href="hardware.html">Hardwareliste</a> aufgeführt sind.</li>
 </ul>
@@ -149,7 +149,7 @@
   <li><b>Eröffnen Sie zuerst ein Issue</b> oder kommentieren Sie ein bestehendes, um das Vorgehen abzustimmen, bevor Sie Zeit investieren.</li>
   <li><b>Ein Branch pro Änderung</b>, benannt nach dem Issue: <code>fix/42-short-description</code> oder <code>feat/42-short-description</code>.</li>
   <li><b>Führen Sie die Tests aus.</b> Im Firmware-Repository führt <code>./test/build_and_test.sh</code> alle Prüfungen auf Ihrem Rechner ohne jegliche Hardware aus: das Protokoll, einen simulierten Ofen, die API-Beschreibung und die Übersetzungen.</li>
-  <li><b>Ergänzen Sie eine Zeile in <code>CHANGELOG.md</code></b> unter „Non publié“, auf Englisch, für Benutzer geschrieben: was sich für sie ändert, nicht wie es programmiert wurde.</li>
+  <li><b>Ergänzen Sie eine Zeile in <code>CHANGELOG.md</code></b> unter <code>## Unreleased</code>, auf Englisch, für Benutzer geschrieben: was sich für sie ändert, nicht wie es programmiert wurde.</li>
   <li><b>Eröffnen Sie einen Pull Request</b>, dessen Beschreibung mit <code>Fixes #42</code> (oder <code>Refs #42</code> bei Teiländerungen) beginnt. Die automatischen Prüfungen laufen von selbst.</li>
 </ol>
 <p>Commit-Nachrichten beginnen mit <code>feat:</code>, <code>fix:</code>, <code>docs:</code> oder <code>chore:</code>: Das Release-Skript liest diese aus, um die nächste Versionsnummer zu bestimmen.</p>

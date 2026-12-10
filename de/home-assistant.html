@@ -130,13 +130,23 @@
   <tr><th>Typ</th><th>Entitäten</th></tr>
   <tr><td>Thermostat</td><td>Ein/Aus, Solltemperatur (14 bis 28 °C), Betriebsart (Manuell, Auto, Komfort), Heizleistung (30 bis 100 %)</td></tr>
   <tr><td>Gebläse</td><td>MultiAir 1 und 2: Ein/Aus, Auto oder Geschwindigkeitsstufen 1 bis 5, Konvektionskorrektur. Standardmäßig aktiv für <a href="compatibility.html">Modelle mit Serienausstattung</a>; bei nachgerüsteten Öfen aktivieren Sie „Mein Ofen hat MultiAir“ im Dialog <b>Konfigurieren</b> der Integration (seit Version 2.8)</td></tr>
-  <tr><td>Schalter</td><td>Wöchentlicher Heizplan, Frostschutz, Eco-Modus (bei unterstützten Öfen)</td></tr>
+  <tr><td>Schalter</td><td>Betrieb (Ein/Aus, wie der Thermostat), wöchentlicher Heizplan, Frostschutz, Eco-Modus (bei unterstützten Öfen)</td></tr>
   <tr><td>Heizplan</td><td>Schaltfläche zum Übertragen des Home-Assistant-Zeitplans an den Ofen; Start- und Endzeit für jedes Zeitfenster (standardmäßig deaktiviert; 14 statt 28 Entitäten bei Firmware 2.25)</td></tr>
-  <tr><td>Zahlenwerte</td><td>Absenktemperatur, Frostschutz-Temperatur, Raumfühler-Kalibrierung, Backfach-Temperatur (DOMO BACK)</td></tr>
-  <tr><td>Sensoren</td><td>Raumtemperatur, Flammentemperatur, Mainboard-Temperatur, Pelletverbrauch, Betriebsstunden, Wartungs-Countdown, Ist-Heizleistung, Gebläse- und Schneckendrehzahl, Ofenstatus, WLAN-Signalstärke, Luftklappenposition</td></tr>
-  <tr><td>Diagnose</td><td>Verbindung zum Ofen, Verbrennung aktiv, Ofenstörung, Behälterdeckel offen, Eco-Modus verfügbar, Fehler- und Warncodes</td></tr>
+  <tr><td>Zahlenwerte</td><td>Heizleistung, Absenktemperatur, Frostschutz-Temperatur, Raumfühler-Kalibrierung, Thermostat-Leistungsstufe (1 bis 4, Firmware 2.25, 2.28 und 2.29, Stick-Firmware 5.4 oder neuer), Backfach-Temperatur (DOMO BACK)</td></tr>
+  <tr><td>Sensoren</td><td>Raumtemperatur, Solltemperatur, Flammentemperatur, Mainboard-Temperatur, Pelletverbrauch, Betriebsstunden, Scheitholz-Betriebsstunden (Kombiöfen), Wartungs-Countdown, Ist-Heizleistung, Gebläse- und Schneckendrehzahl, Ofenstatus, WLAN-Signalstärke, Luftklappenposition, Einschubmotor und sein Strom (bei Öfen, die sie melden)</td></tr>
+  <tr><td>Diagnose</td><td>Verbindung zum Ofen, Verbrennung aktiv, Ofenstörung, Behälterdeckel offen, externe Anforderung, Eco-Modus verfügbar, Zündungen, Ein/Aus-Zyklen, Fehler- und Warncodes</td></tr>
+  <tr><td>Update</td><td>Firmware: die auf dem Stick installierte Firmware und die neueste Version, die aus Home Assistant installiert werden kann (siehe <a href="#firmware-update">unten</a>)</td></tr>
 </table>
 </div>
+
+<h2 id="firmware-update">Firmware-Update</h2>
+<p>Die Entität <b>Firmware</b> zeigt die auf dem Stick installierte Firmware und die neueste veröffentlichte Version und erscheint unter <b>Einstellungen &gt; Updates</b>, wenn es eine neuere gibt. Ihre Schaltfläche <b>Installieren</b> lädt die Version herunter, prüft Signatur und Prüfsumme und sendet sie über WLAN an den Stick.</p>
+<ul>
+  <li>Der Stick muss eine TCP-Verbindung zurück zu Home Assistant aufbauen können (prüfen Sie die Firewall, wenn der Stick in einem anderen Netzwerk ist).</li>
+  <li>Wenn Sie mit dem Installer ein Update-Passwort gesetzt haben, geben Sie es im Dialog <b>Konfigurieren</b> der Integration unter „Passwort für drahtlose Updates“ ein.</li>
+  <li>Die Installation wird abgelehnt, solange der Ofen nicht ausgeschaltet ist, da der Stick neu startet.</li>
+  <li>Ein Stick, dessen Update-Bereich für die neue Firmware zu klein ist, muss zuerst einmal per USB mit dem <a href="download.html">Installer</a> installiert werden; die Fehlermeldung sagt es.</li>
+</ul>
 
 <h2 id="card">Dashboard-Karte (Lovelace)</h2>
 <p><a href="https://github.com/homeassistant-fr-ecosystem/open-firenet-card">Open Firenet Card</a> ist eine Lovelace-Karte von Sylvain Guernion (<a href="https://github.com/sguernion">@sguernion</a>). Sie fasst Ofenstatus, Temperaturen und Verbrauch in einer Karte zusammen und erlaubt die direkte Steuerung. Zur Installation fügen Sie das Repository in HACS als benutzerdefiniertes Repository mit der Kategorie <b>Dashboard</b> hinzu.</p>
@@ -149,7 +159,7 @@
   <li>Öffnen Sie in Home Assistant <b>Einstellungen &gt; Geräte &amp; Dienste &gt; Helfer</b> und klicken Sie auf <b>Helfer erstellen</b>.</li>
   <li>Wählen Sie <b>Zeitplan</b> und vergeben Sie einen Namen (z. B. „Ofen“).</li>
   <li>Ziehen Sie auf der Wochenübersicht mit der Maus Zeitfenster auf. Ein Klick auf ein Zeitfenster erlaubt das exakte Einstellen oder Löschen.</li>
-  <li>Erstellen Sie maximal <b>zwei Zeitfenster pro Tag</b> (Hardwaregrenze des Ofens). Leere Tage bedeuten, dass an diesen Tagen nicht nach Plan geheizt wird.</li>
+  <li>Erstellen Sie maximal <b>zwei Zeitfenster pro Tag</b> (eines bei Firmware 2.25), mehr nimmt der Ofen nicht auf. Leere Tage bedeuten, dass an diesen Tagen nicht nach Plan geheizt wird.</li>
 </ol>
 
 <h3>2. Zeitplan in der Integration zuweisen</h3>
@@ -175,7 +185,7 @@
 
 <h3>Wichtige Hinweise</h3>
 <ul>
-  <li><b>Mehr als zwei Zeitfenster pro Tag:</b> Die Übertragung wird mit einer Fehlermeldung abgelehnt, und es wird nichts an den Ofen gesendet.</li>
+  <li><b>Mehr als zwei Zeitfenster pro Tag</b> (mehr als eines bei Firmware 2.25): Die Übertragung wird mit einer Fehlermeldung abgelehnt, und es wird nichts an den Ofen gesendet.</li>
   <li><b>Zeitfenster bis Mitternacht:</b> Werden protokolbedingt automatisch als 23:59 Uhr übertragen.</li>
   <li><b>Ofen-Heizplan leeren:</b> Alle Zeiten im Helfer entfernen und erneut auf die Übertragen-Schaltfläche klicken.</li>
   <li><b>Der Zeitplan-Helfer schaltet nicht selbst:</b> Er dient rein als statische Vorlage für den Ofen; sein eigener Zustand (an/aus) wird von der Integration ignoriert.</li>

@@ -1,4 +1,4 @@
-<!-- source: 6d212dab1645 -->
+<!-- source: a9235cb49557 -->
 <!-- title: Compatibilità stufe - Open Firenet -->
 <!-- description: Quali stufe a pellet RIKA e ANIMO e quali versioni di firmware funzionano con Open Firenet, e quali parametri possono essere letti e regolati. -->
 <h1>Compatibilità delle stufe</h1>
@@ -19,25 +19,25 @@
     <td><b>2.29</b><br>es. DOMO, DOMO BACK, PRIMO MULTIAIR, SUMO</td>
     <td><span class="badge ok">Compatibile</span></td>
     <td>Tutti i parametri e le regolazioni</td>
-    <td>Supporto completo: accensione/spegnimento, modalità, potenza, temperatura, programmazione, antigelo, calibrazione sonda ambiente, ventilatori MultiAir, forno (DOMO BACK)</td>
+    <td>Supporto completo: accensione/spegnimento, modalità, potenza, temperatura, programmazione, antigelo, calibrazione sonda ambiente, livello di potenza del termostato (firmware del bridge 5.4 o successivo), ventilatori MultiAir, forno (DOMO BACK)</td>
   </tr>
   <tr>
     <td><b>2.28</b><br>es. LIVO, INDUO II, SONO</td>
     <td><span class="badge ok">Compatibile</span></td>
     <td>Tutti i parametri e le regolazioni</td>
-    <td>Accensione/spegnimento, modalità, potenza, temperatura, programmazione, antigelo, calibrazione sonda ambiente, ventilatori MultiAir</td>
+    <td>Accensione/spegnimento, modalità, potenza, temperatura, programmazione, antigelo, calibrazione sonda ambiente, livello di potenza del termostato (firmware del bridge 5.4 o successivo), ventilatori MultiAir</td>
   </tr>
   <tr>
-    <td><b>2.26 / 2.27</b><br>es. INDUO, LIVO</td>
+    <td><b>2.26 / 2.27</b><br>es. INDUO</td>
     <td><span class="badge ok">Compatibile</span></td>
     <td>Tutti i parametri e le regolazioni</td>
     <td>Accensione/spegnimento, modalità, potenza, temperatura, programmazione, antigelo, calibrazione sonda ambiente</td>
   </tr>
   <tr>
     <td><b>2.25</b><br>es. SUMO</td>
-    <td><span class="badge partial">Parziale</span></td>
-    <td>Stato, temperature, ingressi e regolazioni; modello della stufa, versione del firmware e contatori dal firmware del bridge 5.3. Temperatura ambiente in gradi interi</td>
-    <td>Modalità, potenza manuale, temperatura impostata, temperatura ridotta, attivazione dell'antigelo, accensione, spegnimento e programmazione oraria con <b>una fascia al giorno</b> (verificati su stufe reali). <b>Non ancora provati su stufa:</b> temperatura dell'antigelo, livello di potenza del termostato. Richiede firmware del bridge 4.9 o successivo. Inviateci pure il file di diagnostica se effettuate dei test.</td>
+    <td><span class="badge ok">Compatibile</span></td>
+    <td>Stato, temperature, ingressi e regolazioni; modello della stufa, versione del firmware e contatori dal firmware del bridge 5.3; nomi degli errori della stufa, avvisi e richiesta esterna dal firmware del bridge 5.4. Temperatura ambiente in gradi interi</td>
+    <td>Modalità, potenza manuale, temperatura impostata, temperatura ridotta, attivazione dell'antigelo, accensione, spegnimento e programmazione oraria con <b>una fascia al giorno</b> (senza attivazione per singolo giorno), provati su stufe. <b>Non ancora provati su una stufa:</b> temperatura dell'antigelo, livello di potenza del termostato. Nessun MultiAir. Richiede firmware del bridge 4.9 o successivo. Finora pochi riscontri: se la provate, inviateci il file di diagnostica.</td>
   </tr>
   <tr>
     <td><b>Precedente a 2.25</b></td>
@@ -52,7 +52,7 @@
 </div>
 
 <h2>Primo avvio</h2>
-<p>Al primo collegamento con una stufa, il bridge prova in sequenza le tre varianti note del protocollo e memorizza quella a cui la stufa risponde. Questo processo richiede circa sei secondi; successivamente il bridge si avvierà direttamente con la variante corretta. Non è necessaria alcuna configurazione manuale.</p>
+<p>Al primo collegamento con una stufa, il bridge prova in sequenza le varianti del protocollo (tre varianti testuali e i codici numerici del firmware 2.25) e memorizza quella a cui la stufa risponde. Questo processo richiede circa sei secondi; successivamente il bridge si avvierà direttamente con la variante corretta. Non è necessaria alcuna configurazione manuale.</p>
 
 <h2>Ventilatori MultiAir</h2>
 <p>I comandi per i ventilatori MultiAir compaiono automaticamente nella pagina web quando la stufa si identifica con uno dei seguenti modelli:</p>
@@ -93,12 +93,12 @@
 <p>La stufa indica nei dati di diagnostica se è impostata su RIKA o ANIMO (sensore <code>fabNumber</code>: 1 per RIKA, 2 per ANIMO).</p>
 
 <h2>Hardware del bridge</h2>
-<p>Il firmware è testato sull'ESP32-S3. La scheda deve esporre l'USB nativo del chip (USB OTG): la stufa opera come host USB e il bridge si comporta come periferica seriale USB (CDC-ACM).</p>
+<p>Il firmware è sviluppato unicamente per l'ESP32-S3. La scheda deve esporre l'USB nativo del chip (USB OTG): la stufa opera come host USB e il bridge si comporta come periferica seriale USB (CDC-ACM).</p>
 <ul>
   <li>ESP32-S3 con USB nativo: pienamente supportato.</li>
-  <li>ESP32-S2: dispone di USB nativo e potrebbe funzionare; non testato.</li>
+  <li>ESP32-S2: non funziona, il firmware è sviluppato unicamente per l'S3.</li>
   <li>ESP32 classico, ESP32-C3 e schede con solo convertitore seriale: non possono funzionare.</li>
 </ul>
 
 <h2>Segnalateci la vostra stufa</h2>
-<p>Se la vostra stufa o versione di firmware non compare nell'elenco, o manifesta anomalie, aprite una <a href="https://github.com/openfirenet/open-firenet/issues">issue</a> indicando modello, versione firmware, log della scheda Diagnostica e la risposta restituita da <code>http://open-firenet.local/api/state</code>.</p>
+<p>Se la vostra stufa o versione di firmware non compare nell'elenco, o manifesta anomalie, aprite una <a href="https://github.com/openfirenet/open-firenet/issues">issue</a> indicando modello, versione firmware, file di diagnostica (scheda <b>Diagnostica</b>, <b>File di diagnostica</b>) e la risposta restituita da <code>http://open-firenet.local/api/state</code>.</p>

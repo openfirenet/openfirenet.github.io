@@ -129,6 +129,11 @@
 </details>
 
 <details>
+  <summary>Firmware 2.28 or 2.29: no Wi-Fi icon on the stove panel, or commands fail after the stove reset its link</summary>
+  <p>Before bridge firmware 5.4.0, the bridge sent its Wi-Fi status to the stove (the Wi-Fi icon on the stove panel) only once, and only when it got its address after the link with the stove was up. And when the stove reset its link while the bridge stayed powered, commands could fail until the bridge was restarted. Update the bridge to firmware 5.4.0 or later.</p>
+</details>
+
+<details>
   <summary>The page says "Waiting for the stove" and the values are greyed out</summary>
   <p>The bridge has not received any data from the stove yet. Right after power-up this is normal for a few seconds. If it stays, read the banner above it.</p>
 </details>
@@ -145,7 +150,7 @@
 
 <details>
   <summary>The page says "The bridge does not answer under this name"</summary>
-  <p>Since firmware 4.0 the bridge only answers at its IP address and at <code>open-firenet.local</code>. If you open it under another name, for example the one your router gives it (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) or a domain of your own, its page shows this message with a link to its IP address.</p>
+  <p>Since firmware 4.0 the bridge only answers at its IP address, at a name without a dot (<code>open-firenet</code>), at a <code>.local</code> name such as <code>open-firenet.local</code>, and at the names added on its page. If you open it under another name, for example the one your router gives it (<code>open-firenet.lan</code>, <code>open-firenet.fritz.box</code>) or a domain of your own, its page shows this message with a link to its IP address.</p>
   <ul>
     <li>Follow the link, open the Bridge tab, Network, section "Access to the page", and add the name you use (one per line, 8 at most). It then works under that name too, at once.</li>
     <li>A name must contain a dot. Adding <code>example.org</code> also accepts <code>stove.example.org</code>.</li>
@@ -158,6 +163,11 @@
   <p>When it cannot join your Wi-Fi, the bridge goes to setup mode and creates the network <code>Open-Firenet-Setup</code>. Join it and enter your Wi-Fi again. Only 2.4 GHz networks are supported.</p>
   <p>Since firmware 4.0 the bridge rejoins your network by itself: after a drop it keeps trying, and when it starts before your router (after a power cut) it leaves setup mode as soon as the network answers. With an earlier firmware it stays off the network until it is restarted: unplug it and plug it back, then update.</p>
   <p>Since firmware 4.0, when a Wi-Fi password is set the bridge only joins an encrypted network (WPA or later): it no longer joins an open network, or one still protected by the old WEP, that carries the same name.</p>
+</details>
+
+<details>
+  <summary>Wired Ethernet: the bridge gets no address</summary>
+  <p>In Ethernet mode (Waveshare ESP32-S3-ETH board), when the cable gets no address within 20 seconds, the bridge opens the <code>Open-Firenet-Setup</code> network. Join it to reach the page at <code>http://192.168.4.1</code>, then check the cable or switch back to Wi-Fi with the Connection setting in Bridge &gt; Network. The network closes by itself as soon as Ethernet gets an address. Saving a Wi-Fi network from the page or the installer also switches back to Wi-Fi.</p>
 </details>
 
 <details>
@@ -176,6 +186,11 @@
     <li><b>macOS:</b> open <b>System Settings &gt; Privacy &amp; Security</b> and click <b>Open Anyway</b> next to the installer's name.</li>
   </ul>
   <p>Download it only from the <a href="https://github.com/openfirenet/open-firenet-installer/releases">releases page</a>. To be sure of the file, compare its SHA-256 with the <code>SHA256SUMS</code> file published there.</p>
+</details>
+
+<details>
+  <summary>Linux: the installer does not start, with "GLIBC_2.43 not found" or "Illegal instruction"</summary>
+  <p>Installers before 1.14.1 did not start on systems older than a few months, such as Linux Mint 22 or Ubuntu 24.04 ("GLIBC_2.43 not found"), and crashed with "Illegal instruction" on processors older than about 2013 as soon as they connected to GitHub. Download installer 1.14.1 or later from the <a href="download.html">download page</a>. It needs Ubuntu 22.04, Debian 12, Linux Mint 21 or later.</p>
 </details>
 
 <details>
