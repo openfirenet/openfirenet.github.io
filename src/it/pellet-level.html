@@ -1,0 +1,47 @@
+<!-- source: af3bad6d3ca8 -->
+<!-- title: Sensore di livello pellet - Open Firenet -->
+<!-- description: Un sensore di distanza VL53L0X collegato al bridge e montato sopra i pellet dà il livello del serbatoio, i pellet rimanenti e un avviso di livello basso. Cosa comprare, come collegarlo e configurarlo. -->
+<h1>Sensore di livello pellet</h1>
+<p class="lead">Un piccolo sensore di distanza, montato in cima al serbatoio e collegato al bridge, misura a che profondità si trovano i pellet. Il bridge ne ricava il livello del serbatoio, i pellet rimanenti e un avviso di livello basso (da Open Firenet 6.0). Contributo di eisi484.</p>
+
+<h2>Cosa serve</h2>
+<ul>
+  <li>Una scheda <b>VL53L0X</b>: la comune scheda I2C viola "VL53L0X V2", pochi euro.</li>
+  <li>Quattro fili, e una scheda del bridge su cui si possano raggiungere due pin GPIO liberi, <code>3.3V</code> e <code>GND</code>.</li>
+  <li>Un modo per tenere il sensore in cima al serbatoio, rivolto verso i pellet: per esempio un piccolo contenitore piatto stampato in 3D sulla cerniera del coperchio.</li>
+</ul>
+
+<h2>Collegamento</h2>
+<table>
+  <thead><tr><th>Sensore</th><th>Bridge</th></tr></thead>
+  <tbody>
+    <tr><td><code>VIN</code></td><td><code>3.3V</code></td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code></td></tr>
+    <tr><td><code>SDA</code></td><td>un GPIO libero</td></tr>
+    <tr><td><code>SCL</code></td><td>un altro GPIO libero</td></tr>
+  </tbody>
+</table>
+<p><code>GPIO1</code> e <code>XSHUT</code> del sensore restano scollegati. Annotate i due numeri di GPIO: la pagina li chiede.</p>
+
+<h2>Configurazione</h2>
+<p>Il sensore fa parte del firmware ed è <b>spento per impostazione predefinita</b>.</p>
+<ol>
+  <li>Aprite la pagina del bridge, poi <b>Bridge</b> e la scheda <b>Estensioni</b>.</li>
+  <li>In <b>Bus I2C condiviso</b>, inserite i numeri di GPIO di <code>SDA</code> e <code>SCL</code>, poi <b>Salva</b>.</li>
+  <li>In <b>Sensore di livello pellet (VL53L0X)</b>, attivate <b>Attiva</b>, impostate i valori qui sotto, poi <b>Salva</b>.</li>
+</ol>
+<ul>
+  <li><b>Altezza del serbatoio</b>: distanza dal sensore al fondo del serbatoio (cm).</li>
+  <li><b>Distanza a serbatoio pieno</b>: distanza dal sensore ai pellet quando il serbatoio è pieno (cm).</li>
+  <li><b>Capacità del serbatoio</b>: pellet in un serbatoio pieno (kg).</li>
+  <li><b>Avviso livello basso sotto</b>: il livello (%) sotto il quale l'avviso "Livello pellet basso" è attivo.</li>
+</ul>
+
+<h2>Cosa si ottiene</h2>
+<p>Il sensore viene letto ogni 10 secondi, e i valori sono la media delle ultime 5 letture. La pagina della stufa mostra una scheda con la distanza, il livello, i pellet rimanenti e l'avviso.</p>
+<ul>
+  <li><b>MQTT</b>: i valori vengono pubblicati, e compaiono da soli in Home Assistant quando il rilevamento Home Assistant è spuntato. Vedi <a href="mqtt.html">MQTT</a>.</li>
+  <li><b>API REST</b>: in <code>/api/state</code> sotto <code>extensions.pellet_level.values</code>, descritti in <code>/api/extensions</code>. Vedi <a href="api.html">API REST</a>.</li>
+</ul>
+<p>Se il sensore non viene trovato o 5 letture di fila non riescono, la scheda Estensioni lo mostra guasto con il motivo, e il bridge riprova da solo più tardi.</p>
+<p>Domande o un problema con il sensore: <a href="https://github.com/openfirenet/open-firenet/issues/new/choose">aprite una issue</a>.</p>

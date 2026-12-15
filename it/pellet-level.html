@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="it" data-page="pellet-level">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensore di livello pellet - Open Firenet</title>
+<meta name="description" content="Un sensore di distanza VL53L0X collegato al bridge e montato sopra i pellet dà il livello del serbatoio, i pellet rimanenti e un avviso di livello basso. Cosa comprare, come collegarlo e configurarlo.">
+<link rel="alternate" hreflang="en" href="https://openfirenet.github.io/pellet-level.html">
+<link rel="alternate" hreflang="fr" href="https://openfirenet.github.io/fr/pellet-level.html">
+<link rel="alternate" hreflang="de" href="https://openfirenet.github.io/de/pellet-level.html">
+<link rel="alternate" hreflang="it" href="https://openfirenet.github.io/it/pellet-level.html">
+<link rel="alternate" hreflang="es" href="https://openfirenet.github.io/es/pellet-level.html">
+<link rel="alternate" hreflang="x-default" href="https://openfirenet.github.io/pellet-level.html">
+<script>
+// Language: a visitor arriving from outside the site gets the language they chose before, or else the first language of
+// their browser that the site is written in. On the home page, a first visit shows the animated logo meanwhile.
+(function () {
+  var html = document.documentElement, here = html.lang, stored = null, target = null, chosen = null;
+  try { stored = localStorage.getItem('site-lang'); } catch (e) {}
+  var handoff = false;
+  try { handoff = sessionStorage.getItem('site-splash') === '1'; sessionStorage.removeItem('site-splash'); } catch (e) {}
+  var inside = document.referrer.indexOf(location.origin + '/') === 0;
+  function alt(code) {
+    var l = document.querySelector('link[rel="alternate"][hreflang="' + code + '"]');
+    return l ? new URL(l.href).pathname : null;   // same site, whatever host serves it
+  }
+  if (!inside) {
+    var wanted = stored ? [stored] : (navigator.languages || [navigator.language || '']);
+    for (var i = 0; i < wanted.length; i++) {
+      var code = String(wanted[i]).slice(0, 2).toLowerCase();
+      if (code === here) { chosen = here; break; }
+      if (alt(code)) { chosen = code; target = alt(code); break; }
+    }
+  }
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var splash = !still && html.getAttribute('data-page') === 'index' && (handoff || (!stored && !inside));
+  if (chosen && !stored) { try { localStorage.setItem('site-lang', chosen); } catch (e) {} }
+  if (!splash) { if (target) location.replace(target); return; }
+  // How long the logo shows, then fades; one colour wave crosses it in that time, whatever the durations.
+  var SHOW = 900, FADE = 400;
+  html.style.setProperty('--splash-fade', FADE + 'ms');
+  html.style.setProperty('--splash-wave', (SHOW + FADE) + 'ms');
+  html.classList.add('splash');
+  if (handoff) html.classList.add('splash-handoff');
+  // The logo shows briefly, then fades out on this page, or goes on to the page in the right language, which fades it out.
+  setTimeout(function () {
+    if (target) {
+      try { sessionStorage.setItem('site-splash', '1'); } catch (e) {}
+      location.replace(target);
+      return;
+    }
+    html.classList.add('splash-out');
+    setTimeout(function () { html.classList.remove('splash', 'splash-out', 'splash-handoff'); }, FADE);
+  }, handoff ? 100 : SHOW);
+})();
+</script>
+<link rel="icon" href="../assets/img/brand-icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="splash-screen" aria-hidden="true"><div class="splash-logo"><span class="splash-emblem"></span><span class="splash-words"><span class="splash-open">Open</span><span class="splash-fire">Firenet</span></span></div></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><img src="../assets/img/brand-icon.png" alt="">Open Firenet</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">☰ Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Navigazione principale">
+      <a href="../it/how-it-works.html">Come funziona</a>
+      <a href="../it/download.html">Scarica</a>
+      <a href="../it/get-started.html">Per iniziare</a>
+      <details class="nav-group active">
+        <summary>Stufa e hardware</summary>
+        <div class="nav-menu">
+          <a href="../it/compatibility.html">Compatibilità stufe</a>
+          <a href="../it/hardware.html">Hardware</a>
+          <a href="../it/screen.html">Schermo del bridge</a>
+          <a href="../it/pellet-level.html" class="active" aria-current="page">Sensore di livello pellet</a>
+        </div>
+      </details>
+      <details class="nav-group">
+        <summary>Integrazioni</summary>
+        <div class="nav-menu">
+          <a href="../it/home-assistant.html">Home Assistant</a>
+          <a href="../it/mqtt.html">MQTT</a>
+          <a href="../it/api.html">API REST</a>
+        </div>
+      </details>
+      <a href="../it/troubleshooting.html">Risoluzione problemi</a>
+      <details class="nav-group nav-lang">
+        <summary aria-label="Lingua"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>Italiano</summary>
+        <div class="nav-menu">
+          <a href="../pellet-level.html" hreflang="en" lang="en" data-lang="en"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="3" height="2" fill="#012169"/><path d="M0 0L3 2M3 0L0 2" stroke="#fff" stroke-width="0.4"/><path d="M0 0L3 2M3 0L0 2" stroke="#c8102e" stroke-width="0.14"/><path d="M1.5 0V2M0 1H3" stroke="#fff" stroke-width="0.66"/><path d="M1.5 0V2M0 1H3" stroke="#c8102e" stroke-width="0.4"/></svg>English</a>
+          <a href="../fr/pellet-level.html" hreflang="fr" lang="fr" data-lang="fr"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>Français</a>
+          <a href="../de/pellet-level.html" hreflang="de" lang="de" data-lang="de"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="3" height="0.67" fill="#000"/><rect y="0.67" width="3" height="0.67" fill="#dd0000"/><rect y="1.33" width="3" height="0.67" fill="#ffce00"/></svg>Deutsch</a>
+          <a href="../it/pellet-level.html" hreflang="it" lang="it" data-lang="it" class="active" aria-current="page"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>Italiano</a>
+          <a href="../es/pellet-level.html" hreflang="es" lang="es" data-lang="es"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="3" height="2" fill="#c60b1e"/><rect y="0.5" width="3" height="1" fill="#ffc400"/></svg>Español</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+<main>
+<h1>Sensore di livello pellet</h1>
+<p class="lead">Un piccolo sensore di distanza, montato in cima al serbatoio e collegato al bridge, misura a che profondità si trovano i pellet. Il bridge ne ricava il livello del serbatoio, i pellet rimanenti e un avviso di livello basso (da Open Firenet 6.0). Contributo di eisi484.</p>
+
+<h2>Cosa serve</h2>
+<ul>
+  <li>Una scheda <b>VL53L0X</b>: la comune scheda I2C viola "VL53L0X V2", pochi euro.</li>
+  <li>Quattro fili, e una scheda del bridge su cui si possano raggiungere due pin GPIO liberi, <code>3.3V</code> e <code>GND</code>.</li>
+  <li>Un modo per tenere il sensore in cima al serbatoio, rivolto verso i pellet: per esempio un piccolo contenitore piatto stampato in 3D sulla cerniera del coperchio.</li>
+</ul>
+
+<h2>Collegamento</h2>
+<table>
+  <thead><tr><th>Sensore</th><th>Bridge</th></tr></thead>
+  <tbody>
+    <tr><td><code>VIN</code></td><td><code>3.3V</code></td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code></td></tr>
+    <tr><td><code>SDA</code></td><td>un GPIO libero</td></tr>
+    <tr><td><code>SCL</code></td><td>un altro GPIO libero</td></tr>
+  </tbody>
+</table>
+<p><code>GPIO1</code> e <code>XSHUT</code> del sensore restano scollegati. Annotate i due numeri di GPIO: la pagina li chiede.</p>
+
+<h2>Configurazione</h2>
+<p>Il sensore fa parte del firmware ed è <b>spento per impostazione predefinita</b>.</p>
+<ol>
+  <li>Aprite la pagina del bridge, poi <b>Bridge</b> e la scheda <b>Estensioni</b>.</li>
+  <li>In <b>Bus I2C condiviso</b>, inserite i numeri di GPIO di <code>SDA</code> e <code>SCL</code>, poi <b>Salva</b>.</li>
+  <li>In <b>Sensore di livello pellet (VL53L0X)</b>, attivate <b>Attiva</b>, impostate i valori qui sotto, poi <b>Salva</b>.</li>
+</ol>
+<ul>
+  <li><b>Altezza del serbatoio</b>: distanza dal sensore al fondo del serbatoio (cm).</li>
+  <li><b>Distanza a serbatoio pieno</b>: distanza dal sensore ai pellet quando il serbatoio è pieno (cm).</li>
+  <li><b>Capacità del serbatoio</b>: pellet in un serbatoio pieno (kg).</li>
+  <li><b>Avviso livello basso sotto</b>: il livello (%) sotto il quale l'avviso "Livello pellet basso" è attivo.</li>
+</ul>
+
+<h2>Cosa si ottiene</h2>
+<p>Il sensore viene letto ogni 10 secondi, e i valori sono la media delle ultime 5 letture. La pagina della stufa mostra una scheda con la distanza, il livello, i pellet rimanenti e l'avviso.</p>
+<ul>
+  <li><b>MQTT</b>: i valori vengono pubblicati, e compaiono da soli in Home Assistant quando il rilevamento Home Assistant è spuntato. Vedi <a href="mqtt.html">MQTT</a>.</li>
+  <li><b>API REST</b>: in <code>/api/state</code> sotto <code>extensions.pellet_level.values</code>, descritti in <code>/api/extensions</code>. Vedi <a href="api.html">API REST</a>.</li>
+</ul>
+<p>Se il sensore non viene trovato o 5 letture di fila non riescono, la scheda Estensioni lo mostra guasto con il motivo, e il bridge riprova da solo più tardi.</p>
+<p>Domande o un problema con il sensore: <a href="https://github.com/openfirenet/open-firenet/issues/new/choose">aprite una issue</a>.</p>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Open Firenet è un progetto open source indipendente, non affiliato né approvato da RIKA Innovative Ofentechnik GmbH. Il protocollo è stato retroingegnerizzato al solo scopo di interoperabilità. Uso a proprio rischio, nessuna garanzia.</p>
+    <p><a href="https://github.com/openfirenet">GitHub</a> · <a href="contribute.html">Contribuire</a> · Domande e supporto: <a href="https://github.com/openfirenet/open-firenet/issues">issue per il bridge e il firmware</a> · <a href="https://github.com/openfirenet/open-firenet-ha/issues">issue per l'integrazione Home Assistant</a></p>
+  </div>
+</footer>
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+<script>
+// Navigation menus: only one open at a time, closed by a click elsewhere or by Escape.
+(function () {
+  var groups = document.querySelectorAll('.nav-group');
+  function closeAll(except) { groups.forEach(function (g) { if (g !== except) g.open = false; }); }
+  var phone = window.matchMedia('(max-width: 760px)');
+  groups.forEach(function (g) { g.addEventListener('toggle', function () { if (g.open && !phone.matches) closeAll(g); }); });
+  document.addEventListener('click', function (e) { if (!phone.matches && !e.target.closest('.nav-group')) closeAll(null); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(null); });
+  // On a phone the whole bar folds behind a Menu button.
+  var toggle = document.querySelector('.nav-toggle'), nav = document.getElementById('site-nav');
+  toggle.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    groups.forEach(function (g) { g.open = open; });   // on a phone the groups are shown in full
+  });
+})();
+// Languages: a click on a language in the menu remembers it.
+document.querySelectorAll('.nav-lang a[data-lang]').forEach(function (a) {
+  a.addEventListener('click', function () { try { localStorage.setItem('site-lang', a.getAttribute('data-lang')); } catch (e) {} });
+});
+// Screenshots open full size on click; click again or press Escape to close.
+(function () {
+  var box = document.getElementById('lightbox'), big = box.querySelector('img');
+  function close() { box.hidden = true; big.removeAttribute('src'); }
+  document.querySelectorAll('img.shot').forEach(function (img) {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    function open() { big.src = img.currentSrc || img.src; big.alt = img.alt; box.hidden = false; }
+    img.addEventListener('click', open);
+    img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+</body>
+</html>
