@@ -18,20 +18,20 @@ SRC = ROOT / "src"
 SITE = "https://openfirenet.github.io/"
 # Every page built from src/<name>.html.
 PAGES = ["index", "how-it-works", "download", "get-started", "hardware", "compatibility", "home-assistant", "mqtt", "api", "troubleshooting",
-         "contribute", "screen"]
+         "contribute", "screen", "pellet-level"]
 # Languages of the site. English is the reference, at the root; each other language lives in <code>/, built from
 # src/<code>/<name>.html. A page left out of TRANSLATED is only in English, and the translated pages link to it.
 LANGS = ["en", "fr", "de", "it", "es"]
 LANG_NAMES = {"en": "English", "fr": "Français", "de": "Deutsch", "it": "Italiano", "es": "Español"}
 TRANSLATED = ["index", "how-it-works", "download", "get-started", "hardware", "compatibility", "home-assistant", "mqtt", "api", "troubleshooting",
-              "contribute", "screen", "api-reference"]
+              "contribute", "screen", "pellet-level", "api-reference"]
 # The navigation bar: a page (file name, label key), or a group (label key, [pages]) shown as a drop-down menu. The
 # home page is reached through the logo.
 NAV = [
     ("how-it-works", "nav_how_it_works"),
     ("download", "nav_download"),
     ("get-started", "nav_get_started"),
-    ("nav_stove_board", [("compatibility", "nav_compatibility"), ("hardware", "nav_hardware"), ("screen", "nav_screen")]),
+    ("nav_stove_board", [("compatibility", "nav_compatibility"), ("hardware", "nav_hardware"), ("screen", "nav_screen"), ("pellet-level", "nav_pellet_level")]),
     ("nav_integrations", [("home-assistant", "nav_home_assistant"), ("mqtt", "nav_mqtt"), ("api", "nav_api")]),
     ("troubleshooting", "nav_troubleshooting"),
 ]
@@ -39,7 +39,7 @@ NAV = [
 TEXTS = {
     "en": {
         "nav_how_it_works": "How it works", "nav_download": "Download", "nav_get_started": "Get started", "nav_stove_board": "Stove & board", "nav_compatibility": "Stove compatibility",
-        "nav_hardware": "Hardware", "nav_screen": "Stick screen", "nav_integrations": "Integrations",
+        "nav_hardware": "Hardware", "nav_screen": "Stick screen", "nav_pellet_level": "Pellet level sensor", "nav_integrations": "Integrations",
         "nav_home_assistant": "Home Assistant", "nav_mqtt": "MQTT", "nav_api": "REST API",
         "nav_troubleshooting": "Troubleshooting", "nav_contribute": "Contribute",
         "menu": "☰ Menu", "nav_label": "Main", "lang_label": "Language",
@@ -52,7 +52,7 @@ TEXTS = {
     },
     "fr": {
         "nav_how_it_works": "Comment ça marche", "nav_download": "Télécharger", "nav_get_started": "Démarrer", "nav_stove_board": "Poêle et matériel", "nav_compatibility": "Compatibilité des poêles",
-        "nav_hardware": "Matériel", "nav_screen": "Écran de la clé", "nav_integrations": "Intégrations",
+        "nav_hardware": "Matériel", "nav_screen": "Écran de la clé", "nav_pellet_level": "Capteur de niveau de pellets", "nav_integrations": "Intégrations",
         "nav_home_assistant": "Home Assistant", "nav_mqtt": "MQTT", "nav_api": "API REST",
         "nav_troubleshooting": "Dépannage", "nav_contribute": "Contribuer",
         "menu": "☰ Menu", "nav_label": "Navigation principale", "lang_label": "Langue",
@@ -64,7 +64,7 @@ TEXTS = {
     },
     "de": {
         "nav_how_it_works": "So funktioniert es", "nav_download": "Herunterladen", "nav_get_started": "Erste Schritte", "nav_stove_board": "Ofen und Hardware", "nav_compatibility": "Ofen-Kompatibilität",
-        "nav_hardware": "Hardware", "nav_screen": "Display des Sticks", "nav_integrations": "Integrationen",
+        "nav_hardware": "Hardware", "nav_screen": "Display des Sticks", "nav_pellet_level": "Pellet-Füllstandssensor", "nav_integrations": "Integrationen",
         "nav_home_assistant": "Home Assistant", "nav_mqtt": "MQTT", "nav_api": "REST-API",
         "nav_troubleshooting": "Fehlerbehebung", "nav_contribute": "Mitwirken",
         "menu": "☰ Menü", "nav_label": "Hauptnavigation", "lang_label": "Sprache",
@@ -76,7 +76,7 @@ TEXTS = {
     },
     "it": {
         "nav_how_it_works": "Come funziona", "nav_download": "Scarica", "nav_get_started": "Per iniziare", "nav_stove_board": "Stufa e hardware", "nav_compatibility": "Compatibilità stufe",
-        "nav_hardware": "Hardware", "nav_screen": "Schermo del bridge", "nav_integrations": "Integrazioni",
+        "nav_hardware": "Hardware", "nav_screen": "Schermo del bridge", "nav_pellet_level": "Sensore di livello pellet", "nav_integrations": "Integrazioni",
         "nav_home_assistant": "Home Assistant", "nav_mqtt": "MQTT", "nav_api": "API REST",
         "nav_troubleshooting": "Risoluzione problemi", "nav_contribute": "Contribuire",
         "menu": "☰ Menu", "nav_label": "Navigazione principale", "lang_label": "Lingua",
@@ -88,7 +88,7 @@ TEXTS = {
     },
     "es": {
         "nav_how_it_works": "Cómo funciona", "nav_download": "Descargar", "nav_get_started": "Primeros pasos", "nav_stove_board": "Estufa y hardware", "nav_compatibility": "Compatibilidad de estufas",
-        "nav_hardware": "Hardware", "nav_screen": "Pantalla del pincho", "nav_integrations": "Integraciones",
+        "nav_hardware": "Hardware", "nav_screen": "Pantalla del pincho", "nav_pellet_level": "Sensor de nivel de pellets", "nav_integrations": "Integraciones",
         "nav_home_assistant": "Home Assistant", "nav_mqtt": "MQTT", "nav_api": "API REST",
         "nav_troubleshooting": "Solución de problemas", "nav_contribute": "Contribuir",
         "menu": "☰ Menú", "nav_label": "Navegación principal", "lang_label": "Idioma",

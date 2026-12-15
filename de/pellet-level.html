@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="de" data-page="pellet-level">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pellet-Füllstandssensor - Open Firenet</title>
+<meta name="description" content="Ein VL53L0X-Abstandssensor, am Stick angeschlossen und über den Pellets montiert, liefert den Füllstand des Behälters, die Restmenge und eine Warnung bei niedrigem Füllstand. Was man kauft, wie man ihn anschließt und einstellt.">
+<link rel="alternate" hreflang="en" href="https://openfirenet.github.io/pellet-level.html">
+<link rel="alternate" hreflang="fr" href="https://openfirenet.github.io/fr/pellet-level.html">
+<link rel="alternate" hreflang="de" href="https://openfirenet.github.io/de/pellet-level.html">
+<link rel="alternate" hreflang="it" href="https://openfirenet.github.io/it/pellet-level.html">
+<link rel="alternate" hreflang="es" href="https://openfirenet.github.io/es/pellet-level.html">
+<link rel="alternate" hreflang="x-default" href="https://openfirenet.github.io/pellet-level.html">
+<script>
+// Language: a visitor arriving from outside the site gets the language they chose before, or else the first language of
+// their browser that the site is written in. On the home page, a first visit shows the animated logo meanwhile.
+(function () {
+  var html = document.documentElement, here = html.lang, stored = null, target = null, chosen = null;
+  try { stored = localStorage.getItem('site-lang'); } catch (e) {}
+  var handoff = false;
+  try { handoff = sessionStorage.getItem('site-splash') === '1'; sessionStorage.removeItem('site-splash'); } catch (e) {}
+  var inside = document.referrer.indexOf(location.origin + '/') === 0;
+  function alt(code) {
+    var l = document.querySelector('link[rel="alternate"][hreflang="' + code + '"]');
+    return l ? new URL(l.href).pathname : null;   // same site, whatever host serves it
+  }
+  if (!inside) {
+    var wanted = stored ? [stored] : (navigator.languages || [navigator.language || '']);
+    for (var i = 0; i < wanted.length; i++) {
+      var code = String(wanted[i]).slice(0, 2).toLowerCase();
+      if (code === here) { chosen = here; break; }
+      if (alt(code)) { chosen = code; target = alt(code); break; }
+    }
+  }
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var splash = !still && html.getAttribute('data-page') === 'index' && (handoff || (!stored && !inside));
+  if (chosen && !stored) { try { localStorage.setItem('site-lang', chosen); } catch (e) {} }
+  if (!splash) { if (target) location.replace(target); return; }
+  // How long the logo shows, then fades; one colour wave crosses it in that time, whatever the durations.
+  var SHOW = 900, FADE = 400;
+  html.style.setProperty('--splash-fade', FADE + 'ms');
+  html.style.setProperty('--splash-wave', (SHOW + FADE) + 'ms');
+  html.classList.add('splash');
+  if (handoff) html.classList.add('splash-handoff');
+  // The logo shows briefly, then fades out on this page, or goes on to the page in the right language, which fades it out.
+  setTimeout(function () {
+    if (target) {
+      try { sessionStorage.setItem('site-splash', '1'); } catch (e) {}
+      location.replace(target);
+      return;
+    }
+    html.classList.add('splash-out');
+    setTimeout(function () { html.classList.remove('splash', 'splash-out', 'splash-handoff'); }, FADE);
+  }, handoff ? 100 : SHOW);
+})();
+</script>
+<link rel="icon" href="../assets/img/brand-icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="splash-screen" aria-hidden="true"><div class="splash-logo"><span class="splash-emblem"></span><span class="splash-words"><span class="splash-open">Open</span><span class="splash-fire">Firenet</span></span></div></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><img src="../assets/img/brand-icon.png" alt="">Open Firenet</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">☰ Menü</button>
+    <nav class="nav" id="site-nav" aria-label="Hauptnavigation">
+      <a href="../de/how-it-works.html">So funktioniert es</a>
+      <a href="../de/download.html">Herunterladen</a>
+      <a href="../de/get-started.html">Erste Schritte</a>
+      <details class="nav-group active">
+        <summary>Ofen und Hardware</summary>
+        <div class="nav-menu">
+          <a href="../de/compatibility.html">Ofen-Kompatibilität</a>
+          <a href="../de/hardware.html">Hardware</a>
+          <a href="../de/screen.html">Display des Sticks</a>
+          <a href="../de/pellet-level.html" class="active" aria-current="page">Pellet-Füllstandssensor</a>
+        </div>
+      </details>
+      <details class="nav-group">
+        <summary>Integrationen</summary>
+        <div class="nav-menu">
+          <a href="../de/home-assistant.html">Home Assistant</a>
+          <a href="../de/mqtt.html">MQTT</a>
+          <a href="../de/api.html">REST-API</a>
+        </div>
+      </details>
+      <a href="../de/troubleshooting.html">Fehlerbehebung</a>
+      <details class="nav-group nav-lang">
+        <summary aria-label="Sprache"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="3" height="0.67" fill="#000"/><rect y="0.67" width="3" height="0.67" fill="#dd0000"/><rect y="1.33" width="3" height="0.67" fill="#ffce00"/></svg>Deutsch</summary>
+        <div class="nav-menu">
+          <a href="../pellet-level.html" hreflang="en" lang="en" data-lang="en"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="3" height="2" fill="#012169"/><path d="M0 0L3 2M3 0L0 2" stroke="#fff" stroke-width="0.4"/><path d="M0 0L3 2M3 0L0 2" stroke="#c8102e" stroke-width="0.14"/><path d="M1.5 0V2M0 1H3" stroke="#fff" stroke-width="0.66"/><path d="M1.5 0V2M0 1H3" stroke="#c8102e" stroke-width="0.4"/></svg>English</a>
+          <a href="../fr/pellet-level.html" hreflang="fr" lang="fr" data-lang="fr"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>Français</a>
+          <a href="../de/pellet-level.html" hreflang="de" lang="de" data-lang="de" class="active" aria-current="page"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="3" height="0.67" fill="#000"/><rect y="0.67" width="3" height="0.67" fill="#dd0000"/><rect y="1.33" width="3" height="0.67" fill="#ffce00"/></svg>Deutsch</a>
+          <a href="../it/pellet-level.html" hreflang="it" lang="it" data-lang="it"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>Italiano</a>
+          <a href="../es/pellet-level.html" hreflang="es" lang="es" data-lang="es"><svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="3" height="2" fill="#c60b1e"/><rect y="0.5" width="3" height="1" fill="#ffc400"/></svg>Español</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+<main>
+<h1>Pellet-Füllstandssensor</h1>
+<p class="lead">Ein kleiner Abstandssensor, oben im Behälter montiert und am Stick angeschlossen, misst, wie tief die Pellets liegen. Der Stick macht daraus den Füllstand des Behälters, die Restmenge und eine Warnung bei niedrigem Füllstand (seit Open Firenet 6.0). Beitrag von eisi484.</p>
+
+<h2>Was man braucht</h2>
+<ul>
+  <li>Eine <b>VL53L0X</b>-Platine: die übliche lila I2C-Platine „VL53L0X V2“, wenige Euro.</li>
+  <li>Vier Drähte und eine Stick-Platine, an der zwei freie GPIO-Pins, <code>3.3V</code> und <code>GND</code> erreichbar sind.</li>
+  <li>Eine Halterung für den Sensor oben im Behälter, nach unten auf die Pellets gerichtet: zum Beispiel ein kleines flaches 3D-gedrucktes Gehäuse am Scharnier des Deckels.</li>
+</ul>
+
+<h2>Anschluss</h2>
+<table>
+  <thead><tr><th>Sensor</th><th>Stick</th></tr></thead>
+  <tbody>
+    <tr><td><code>VIN</code></td><td><code>3.3V</code></td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code></td></tr>
+    <tr><td><code>SDA</code></td><td>ein freier GPIO</td></tr>
+    <tr><td><code>SCL</code></td><td>ein anderer freier GPIO</td></tr>
+  </tbody>
+</table>
+<p><code>GPIO1</code> und <code>XSHUT</code> des Sensors bleiben unbeschaltet. Notieren Sie die beiden GPIO-Nummern: die Seite fragt danach.</p>
+
+<h2>Einrichten</h2>
+<p>Der Sensor ist Teil der Firmware und <b>standardmäßig aus</b>.</p>
+<ol>
+  <li>Öffnen Sie die Seite des Sticks, dann <b>Stick</b> und den Reiter <b>Erweiterungen</b>.</li>
+  <li>Unter <b>Gemeinsamer I2C-Bus</b> die GPIO-Nummern von <code>SDA</code> und <code>SCL</code> eingeben und <b>Speichern</b>.</li>
+  <li>Bei <b>Pellet-Füllstandssensor (VL53L0X)</b> <b>Aktiviert</b> einschalten, die Werte unten einstellen und <b>Speichern</b>.</li>
+</ol>
+<ul>
+  <li><b>Behälterhöhe</b>: Abstand vom Sensor zum Boden des Behälters (cm).</li>
+  <li><b>Abstand bei vollem Behälter</b>: Abstand vom Sensor zu den Pellets, wenn der Behälter voll ist (cm).</li>
+  <li><b>Behälterkapazität</b>: Pellets in einem vollen Behälter (kg).</li>
+  <li><b>Warnung bei Füllstand unter</b>: der Füllstand (%), unter dem die Warnung „Pelletfüllstand niedrig“ an ist.</li>
+</ul>
+
+<h2>Was man bekommt</h2>
+<p>Der Sensor wird alle 10 Sekunden gelesen; die Werte sind der Mittelwert der letzten 5 Messungen. Die Ofenseite zeigt eine Karte mit Abstand, Füllstand, Restmenge und Warnung.</p>
+<ul>
+  <li><b>MQTT</b>: die Werte werden veröffentlicht und erscheinen von selbst in Home Assistant, wenn die Home-Assistant-Erkennung angehakt ist. Siehe <a href="mqtt.html">MQTT</a>.</li>
+  <li><b>REST-API</b>: in <code>/api/state</code> unter <code>extensions.pellet_level.values</code>, beschrieben unter <code>/api/extensions</code>. Siehe <a href="api.html">REST-API</a>.</li>
+</ul>
+<p>Wird der Sensor nicht gefunden oder schlagen 5 Messungen hintereinander fehl, zeigt der Reiter Erweiterungen ihn mit dem Grund als gestört an, und der Stick versucht es später von selbst erneut.</p>
+<p>Bei Fragen oder Problemen mit dem Sensor: Erstellen Sie ein <a href="https://github.com/openfirenet/open-firenet/issues/new/choose">Issue</a>.</p>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Open Firenet ist ein unabhängiges Open-Source-Projekt, nicht mit RIKA Innovative Ofentechnik GmbH verbunden und nicht von ihr unterstützt. Das Protokoll wurde ausschließlich zu Zwecken der Interoperabilität per Reverse Engineering analysiert. Nutzung auf eigene Gefahr, ohne Gewährleistung.</p>
+    <p><a href="https://github.com/openfirenet">GitHub</a> · <a href="contribute.html">Mitwirken</a> · Fragen und Support: <a href="https://github.com/openfirenet/open-firenet/issues">Issues zu Stick und Firmware</a> · <a href="https://github.com/openfirenet/open-firenet-ha/issues">Issues zur Home-Assistant-Integration</a></p>
+  </div>
+</footer>
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+<script>
+// Navigation menus: only one open at a time, closed by a click elsewhere or by Escape.
+(function () {
+  var groups = document.querySelectorAll('.nav-group');
+  function closeAll(except) { groups.forEach(function (g) { if (g !== except) g.open = false; }); }
+  var phone = window.matchMedia('(max-width: 760px)');
+  groups.forEach(function (g) { g.addEventListener('toggle', function () { if (g.open && !phone.matches) closeAll(g); }); });
+  document.addEventListener('click', function (e) { if (!phone.matches && !e.target.closest('.nav-group')) closeAll(null); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(null); });
+  // On a phone the whole bar folds behind a Menu button.
+  var toggle = document.querySelector('.nav-toggle'), nav = document.getElementById('site-nav');
+  toggle.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    groups.forEach(function (g) { g.open = open; });   // on a phone the groups are shown in full
+  });
+})();
+// Languages: a click on a language in the menu remembers it.
+document.querySelectorAll('.nav-lang a[data-lang]').forEach(function (a) {
+  a.addEventListener('click', function () { try { localStorage.setItem('site-lang', a.getAttribute('data-lang')); } catch (e) {} });
+});
+// Screenshots open full size on click; click again or press Escape to close.
+(function () {
+  var box = document.getElementById('lightbox'), big = box.querySelector('img');
+  function close() { box.hidden = true; big.removeAttribute('src'); }
+  document.querySelectorAll('img.shot').forEach(function (img) {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    function open() { big.src = img.currentSrc || img.src; big.alt = img.alt; box.hidden = false; }
+    img.addEventListener('click', open);
+    img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+</body>
+</html>

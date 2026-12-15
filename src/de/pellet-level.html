@@ -1,0 +1,47 @@
+<!-- source: af3bad6d3ca8 -->
+<!-- title: Pellet-Füllstandssensor - Open Firenet -->
+<!-- description: Ein VL53L0X-Abstandssensor, am Stick angeschlossen und über den Pellets montiert, liefert den Füllstand des Behälters, die Restmenge und eine Warnung bei niedrigem Füllstand. Was man kauft, wie man ihn anschließt und einstellt. -->
+<h1>Pellet-Füllstandssensor</h1>
+<p class="lead">Ein kleiner Abstandssensor, oben im Behälter montiert und am Stick angeschlossen, misst, wie tief die Pellets liegen. Der Stick macht daraus den Füllstand des Behälters, die Restmenge und eine Warnung bei niedrigem Füllstand (seit Open Firenet 6.0). Beitrag von eisi484.</p>
+
+<h2>Was man braucht</h2>
+<ul>
+  <li>Eine <b>VL53L0X</b>-Platine: die übliche lila I2C-Platine „VL53L0X V2“, wenige Euro.</li>
+  <li>Vier Drähte und eine Stick-Platine, an der zwei freie GPIO-Pins, <code>3.3V</code> und <code>GND</code> erreichbar sind.</li>
+  <li>Eine Halterung für den Sensor oben im Behälter, nach unten auf die Pellets gerichtet: zum Beispiel ein kleines flaches 3D-gedrucktes Gehäuse am Scharnier des Deckels.</li>
+</ul>
+
+<h2>Anschluss</h2>
+<table>
+  <thead><tr><th>Sensor</th><th>Stick</th></tr></thead>
+  <tbody>
+    <tr><td><code>VIN</code></td><td><code>3.3V</code></td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code></td></tr>
+    <tr><td><code>SDA</code></td><td>ein freier GPIO</td></tr>
+    <tr><td><code>SCL</code></td><td>ein anderer freier GPIO</td></tr>
+  </tbody>
+</table>
+<p><code>GPIO1</code> und <code>XSHUT</code> des Sensors bleiben unbeschaltet. Notieren Sie die beiden GPIO-Nummern: die Seite fragt danach.</p>
+
+<h2>Einrichten</h2>
+<p>Der Sensor ist Teil der Firmware und <b>standardmäßig aus</b>.</p>
+<ol>
+  <li>Öffnen Sie die Seite des Sticks, dann <b>Stick</b> und den Reiter <b>Erweiterungen</b>.</li>
+  <li>Unter <b>Gemeinsamer I2C-Bus</b> die GPIO-Nummern von <code>SDA</code> und <code>SCL</code> eingeben und <b>Speichern</b>.</li>
+  <li>Bei <b>Pellet-Füllstandssensor (VL53L0X)</b> <b>Aktiviert</b> einschalten, die Werte unten einstellen und <b>Speichern</b>.</li>
+</ol>
+<ul>
+  <li><b>Behälterhöhe</b>: Abstand vom Sensor zum Boden des Behälters (cm).</li>
+  <li><b>Abstand bei vollem Behälter</b>: Abstand vom Sensor zu den Pellets, wenn der Behälter voll ist (cm).</li>
+  <li><b>Behälterkapazität</b>: Pellets in einem vollen Behälter (kg).</li>
+  <li><b>Warnung bei Füllstand unter</b>: der Füllstand (%), unter dem die Warnung „Pelletfüllstand niedrig“ an ist.</li>
+</ul>
+
+<h2>Was man bekommt</h2>
+<p>Der Sensor wird alle 10 Sekunden gelesen; die Werte sind der Mittelwert der letzten 5 Messungen. Die Ofenseite zeigt eine Karte mit Abstand, Füllstand, Restmenge und Warnung.</p>
+<ul>
+  <li><b>MQTT</b>: die Werte werden veröffentlicht und erscheinen von selbst in Home Assistant, wenn die Home-Assistant-Erkennung angehakt ist. Siehe <a href="mqtt.html">MQTT</a>.</li>
+  <li><b>REST-API</b>: in <code>/api/state</code> unter <code>extensions.pellet_level.values</code>, beschrieben unter <code>/api/extensions</code>. Siehe <a href="api.html">REST-API</a>.</li>
+</ul>
+<p>Wird der Sensor nicht gefunden oder schlagen 5 Messungen hintereinander fehl, zeigt der Reiter Erweiterungen ihn mit dem Grund als gestört an, und der Stick versucht es später von selbst erneut.</p>
+<p>Bei Fragen oder Problemen mit dem Sensor: Erstellen Sie ein <a href="https://github.com/openfirenet/open-firenet/issues/new/choose">Issue</a>.</p>
