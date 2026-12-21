@@ -21,6 +21,19 @@ info:
     (`/api/access`). The 403 is JSON: `refused` tells which check refused (`host` or `origin`) and `ip` gives the
     address that always works.
 
+    **Password.** Optional and off by default (firmware 6.0). When the owner has set one, the page and every path
+    except `/api/version` ask for it with HTTP Digest authentication (RFC 7616, MD5, `qop=auth`), user name `admin`:
+    `curl --digest -u admin:PASSWORD http://open-firenet.local/api/state`, `requests.auth.HTTPDigestAuth` in Python,
+    `aiohttp.DigestAuthMiddleware`. Basic authentication is not accepted: the bridge speaks plain HTTP, and Digest
+    never sends the password itself. Without it the answer is 401 with a `WWW-Authenticate` challenge; a nonce is
+    good for 10 minutes, an older one gets `stale=true`. `qop=auth` is required, and each nonce count (`nc`) is
+    accepted once per nonce: a request sent again as it was gets `stale=true` too, and clients then retry with a new
+    nonce by themselves. After 5 wrong passwords in a row from one
+    address, that address gets 429 with `Retry-After` for 30 seconds, then twice as long at each new series (at most
+    15 minutes). The password is set, changed or removed with `POST /api/access`, or over USB with the installer
+    (serial command `SETWEBPASS:<password>`), which also replaces a forgotten one. It is also the password of
+    wireless updates.
+
     **Before the stove is linked.** Until the stove has answered, `version_ack` is `false`, the stove model and
     firmware version are `null`, and the other values are defaults, not measurements.
   license:
@@ -40,6 +53,9 @@ tags:
   - name: Bridge
     description: Settings and maintenance of the bridge itself
   - name: Diagnostics
+security:
+  - {}
+  - digest: []
 paths:
   /api/ethernet:
     get:
@@ -72,6 +88,52 @@ paths:
               schema: { $ref: "#/components/schemas/Ethernet" }
         "400":
           description: Unknown or missing board
+  /api/extensions:
+    get:
+      tags: [Bridge]
+      summary: Modular extensions and shared I2C bus configuration
+      responses:
+        "200":
+          description: Current I2C bus status, registered extensions, configuration schema and values
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Extensions" }
+    post:
+      tags: [Bridge]
+      summary: Configure shared I2C pins or an extension
+      description: >-
+        Either the I2C pins (`sda` and `scl`; refused while an I2C extension is enabled; `-1` for both clears them), or
+        one extension (`id`, optional `enabled`, and any of its declared settings by key). Settings are checked against
+        their type and range and merged into the current ones; an unknown key or a bad value is refused and nothing
+        changes. JSON body or form fields. For the HC-SR04 (`id: hcsr04`), the full distance (`full_dist_cm`)
+        must be at least 2 cm and strictly less than the empty distance (`empty_dist_cm`).
+        The low-level threshold (`alert_percent`) is an integer from 0 to 100.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sda: { type: integer, description: "SDA GPIO, -1 to clear" }
+                scl: { type: integer, description: "SCL GPIO, -1 to clear" }
+                id: { type: string, description: "Extension to configure" }
+                enabled: { type: boolean }
+              additionalProperties: { type: string, description: "A declared setting of the extension, by key" }
+      responses:
+        "200":
+          description: Updated extensions state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Extensions" }
+        "400":
+          description: Invalid pin or extension configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string }
   /api/state:
     get:
       tags: [Stove]
@@ -224,6 +286,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Version"
+      security: []
   /api/scan:
     get:
       tags: [Bridge]
@@ -293,7 +356,7 @@ paths:
   /api/access:
     get:
       tags: [Bridge]
-      summary: Domains under which the bridge accepts to answer
+      summary: Domains under which the bridge accepts to answer, and whether it asks for a password
       description: Besides its IP address and `open-firenet.local`, see "Who can call it" above.
       responses:
         "200":
@@ -303,23 +366,27 @@ paths:
               schema: { $ref: "#/components/schemas/Access" }
     post:
       tags: [Bridge]
-      summary: Set the added domains
+      summary: Set the added domains, or change the password
+      description: A field left out keeps its value.
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              properties:
-                extra_hosts:
-                  type: string
-                  description: "One domain per line (commas and spaces also separate them); an empty text removes them all. An entry needs at least one dot inside (`example.org`, not `org`), and also covers the names under it. At most 8 entries of 63 characters; entries that do not fit these rules are dropped."
+            schema: { $ref: "#/components/schemas/AccessChange" }
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/AccessChange" }
       responses:
         "200":
           description: The domains as saved
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Access" }
+        "400":
+          description: "`password_too_long`: more than 64 characters"
+        "403":
+          description: "`update_password_required`: an update password is set and `current_password` is missing or wrong"
+        "429":
+          description: "`too_many_attempts`: 5 wrong update passwords in a row from this address; `Retry-After` gives the wait in seconds"
   /api/display:
     get:
       tags: [Bridge]
@@ -506,6 +573,11 @@ paths:
             text/plain:
               schema: { type: string }
 components:
+  securitySchemes:
+    digest:
+      type: http
+      scheme: digest
+      description: Only when the owner has set a password; user name `admin`
   responses:
     StoveNotReady:
       description: The stove is not linked, or has not sent its settings yet (a few seconds after the link comes up). Nothing was sent; try again.
@@ -531,6 +603,30 @@ components:
               ok: { type: boolean }
               reboot: { type: boolean }
   schemas:
+    Extensions:
+      type: object
+      properties:
+        i2c:
+          type: object
+          properties:
+            ready: { type: boolean }
+            sda: { type: integer }
+            scl: { type: integer }
+        extensions:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              i2c_address: { type: integer }
+              enabled: { type: boolean }
+              running: { type: boolean }
+              healthy: { type: boolean }
+              fault: { type: boolean }
+              status: { type: string }
+              config_fields: { type: array, items: { type: object } }
+              values: { type: array, items: { type: object } }
     Mode:
       type: string
       enum: [manual, auto, comfort]
@@ -580,6 +676,21 @@ components:
           description: Domains added by the owner
         max_extra_hosts: { type: integer }
         host: { type: string, description: Name this request was addressed to }
+        password_set: { type: boolean, description: "The page and the API ask for a password (firmware 6.0)" }
+        update_password_set: { type: boolean, description: "Wireless updates ask for a password. While the page has none, a new password must come with `current_password`" }
+        restart: { type: boolean, description: "Present and true when the bridge restarts after this answer: the password was removed while wireless updates used it, and they keep it until a restart" }
+    AccessChange:
+      type: object
+      properties:
+        extra_hosts:
+          type: string
+          description: "One domain per line (commas and spaces also separate them); an empty text removes them all. An entry needs at least one dot inside (`example.org`, not `org`), and also covers the names under it. At most 8 entries of 63 characters; entries that do not fit these rules are dropped."
+        password:
+          type: string
+          description: "New password of the page, the API and wireless updates; an empty text removes it. Send it form-encoded when it holds quotes or backslashes."
+        current_password:
+          type: string
+          description: "The current update password, needed with `password` while an update password is set (with the installer) and the page has none"
     Health:
       type: object
       description: How the bridge itself is doing. The counters live in memory and restart from zero at each boot. Also published over MQTT under `<base>/health/<name>`, except `stove_last_frame_seconds`.
@@ -621,6 +732,18 @@ components:
         stove: { $ref: "#/components/schemas/Stove" }
         sensors: { $ref: "#/components/schemas/Sensors" }
         controls: { $ref: "#/components/schemas/ControlsState" }
+        extensions:
+          type: object
+          description: "Registered extensions keyed by id. HC-SR04 values are distance_cm, fill_percent and low_level under hcsr04.values."
+          additionalProperties:
+            type: object
+            properties:
+              enabled: { type: boolean, description: "The user's choice, kept across restarts" }
+              running: { type: boolean }
+              healthy: { type: boolean }
+              fault: { type: boolean, description: "Stopped after a failure; started again automatically after a delay (30 s, doubling up to 30 min)" }
+              status: { type: string }
+              values: { type: object, description: "Value key -> number, boolean or null (null when not valid or not finite)" }
         wifi_mode: { type: string, enum: [STA, AP, "OFF"], description: "Wi-Fi mode: AP during setup, STA on the home Wi-Fi, OFF in Ethernet mode without the recovery hotspot" }
         network_mode: { type: string, enum: [STA, AP, ETH, "OFF"], description: "Active network interface; Ethernet takes priority over the recovery hotspot" }
         ethernet_enabled: { type: boolean, description: "Running in Ethernet mode, including while the recovery hotspot is open" }
@@ -691,7 +814,8 @@ components:
         psram_size: { type: integer, description: "Total PSRAM size in bytes (0 when absent or disabled)" }
         free_psram: { type: integer, description: "Free PSRAM memory in bytes (0 when absent or disabled)" }
         ota_slot_bytes: { type: integer, description: Size in bytes of the slot a wireless update is written to. A firmware larger than this must be installed over USB }
-        ota_password_set: { type: boolean, description: "A password is asked for wireless updates. It is set or removed over USB with the installer, never over the network" }
+        ota_password_set: { type: boolean, description: "A password is asked for wireless updates. It is set or removed over USB with the installer, or (firmware 6.0) with the page's password" }
+        web_password_set: { type: boolean, description: "The page and the API ask for a password (firmware 6.0), the same as for wireless updates" }
         connected: { type: boolean, description: Same as `version_ack` }
     Stove:
       type: object
@@ -893,6 +1017,7 @@ components:
         build_date: { type: string }
         build_time: { type: string }
         target: { type: string }
+        auth: { type: boolean, description: "The page and the API ask for a password (firmware 6.0). This answer itself never does" }
     UpdateStatus:
       type: object
       required: [state, current, latest, percent, error, stove_blocks, auto_check, check_hours, last_check]

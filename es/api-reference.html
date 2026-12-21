@@ -105,6 +105,7 @@
 <p>Las unidades son naturales: temperaturas en °C, potencia en porcentaje, nombres legibles de modos.</p>
 <p><b>Nombres de campos.</b> Solo se describen aquí los nombres recomendados, los que utilizan la integración de Home Assistant y MQTT. Por razones históricas, el pincho también acepta alias antiguos en los comandos (por ejemplo <code>tempRoomTarget</code> para <code>target_temperature</code>, o la forma de texto <code>onOff=1; heatingPower=70;</code>), y <code>GET /api/controls</code> devuelve también los ajustes bajo los nombres y unidades propios de la estufa (<code>onOff</code>, <code>tempRoomTarget</code> en décimas de grado...). El código nuevo no debe basarse en ellos.</p>
 <p><b>Quién puede llamarla.</b> Los programas de su red (Home Assistant, scripts, <code>curl</code>) y la propia página web del pincho. Una página de otro sitio web abierta en un navegador no puede hacerlo: el pincho no envía autorización de origen cruzado (cross-origin) y responde 403 a una solicitud que indique otra página como origen, o que se dirija a un nombre distinto de su dirección IP, un nombre sin punto, un nombre <code>.local</code> o un dominio añadido en la pestaña Pincho, sección Acceso a la página (<code>/api/access</code>). La respuesta 403 es JSON: <code>refused</code> indica qué comprobación denegó (<code>host</code> u <code>origin</code>) e <code>ip</code> proporciona la dirección que siempre funciona.</p>
+<p><b>Contraseña.</b> Opcional y desactivada por defecto (firmware 6.0). Cuando el propietario ha definido una, la página y todas las rutas salvo <code>/api/version</code> la piden con la autenticación HTTP Digest (RFC 7616, MD5, <code>qop=auth</code>), nombre de usuario <code>admin</code>: <code>curl --digest -u admin:CONTRASEÑA http://open-firenet.local/api/state</code>, <code>requests.auth.HTTPDigestAuth</code> en Python, <code>aiohttp.DigestAuthMiddleware</code>. La autenticación Basic no se acepta: el pincho habla HTTP sin cifrar, y Digest nunca envía la contraseña en sí. Sin ella, la respuesta es 401 con un desafío <code>WWW-Authenticate</code>; un nonce vale 10 minutos, uno más antiguo recibe <code>stale=true</code>. <code>qop=auth</code> es obligatorio, y cada contador de nonce (<code>nc</code>) se acepta una sola vez por nonce: una petición reenviada tal cual recibe también <code>stale=true</code>, y los clientes reintentan entonces por sí solos con un nonce nuevo. Tras 5 contraseñas incorrectas seguidas desde una dirección, esa dirección recibe 429 con <code>Retry-After</code> durante 30 segundos, y luego el doble en cada nueva serie (15 minutos como máximo). La contraseña se define, cambia o quita con <code>POST /api/access</code>, o por USB con el instalador (comando serie <code>SETWEBPASS:&lt;password&gt;</code>), que también sustituye una olvidada. Es también la contraseña de las actualizaciones inalámbricas.</p>
 <p><b>Antes de conectar la estufa.</b> Hasta que la estufa responde, <code>version_ack</code> vale <code>false</code>, el modelo y la versión de firmware de la estufa son <code>null</code>, y los demás valores son valores por defecto, no mediciones.</p>
 <h2>Endpoints</h2>
 <div class="table-wrap">
@@ -117,14 +118,16 @@
   <tr><td><a href="#post-api-schedule"><span class="method post">POST</span> <code>/api/schedule</code></a></td><td>Modificar el horario semanal de calefacción</td></tr>
   <tr><td><a href="#get-api-ethernet"><span class="method get">GET</span> <code>/api/ethernet</code></a></td><td>Ajuste de la placa Ethernet</td></tr>
   <tr><td><a href="#post-api-ethernet"><span class="method post">POST</span> <code>/api/ethernet</code></a></td><td>Elegir la placa Ethernet, se aplica tras el reinicio</td></tr>
+  <tr><td><a href="#get-api-extensions"><span class="method get">GET</span> <code>/api/extensions</code></a></td><td>Extensiones modulares y configuración del bus I2C compartido</td></tr>
+  <tr><td><a href="#post-api-extensions"><span class="method post">POST</span> <code>/api/extensions</code></a></td><td>Configurar los pines I2C compartidos o una extensión</td></tr>
   <tr><td><a href="#get-api-mqtt"><span class="method get">GET</span> <code>/api/mqtt</code></a></td><td>Ajustes de MQTT y estado de la conexión</td></tr>
   <tr><td><a href="#post-api-mqtt"><span class="method post">POST</span> <code>/api/mqtt</code></a></td><td>Modificar los ajustes de MQTT</td></tr>
   <tr><td><a href="#get-api-version"><span class="method get">GET</span> <code>/api/version</code></a></td><td>Versión de firmware del pincho</td></tr>
   <tr><td><a href="#get-api-scan"><span class="method get">GET</span> <code>/api/scan</code></a></td><td>Redes Wi-Fi detectadas por el pincho</td></tr>
   <tr><td><a href="#post-api-wifi"><span class="method post">POST</span> <code>/api/wifi</code></a></td><td>Configurar la red Wi-Fi y luego reiniciar</td></tr>
   <tr><td><a href="#post-api-forget"><span class="method post">POST</span> <code>/api/forget</code></a></td><td>Borrar los ajustes guardados y reiniciar en modo de configuración</td></tr>
-  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Dominios bajo los cuales el pincho acepta responder</td></tr>
-  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Configurar los dominios añadidos</td></tr>
+  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Dominios con los que el pincho acepta responder, y si pide una contraseña</td></tr>
+  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Definir los dominios añadidos, o cambiar la contraseña</td></tr>
   <tr><td><a href="#get-api-display"><span class="method get">GET</span> <code>/api/display</code></a></td><td>Pantallas de la pantalla integrada del pincho</td></tr>
   <tr><td><a href="#post-api-display"><span class="method post">POST</span> <code>/api/display</code></a></td><td>Elegir la placa de la pantalla y ordenar sus pantallas</td></tr>
   <tr><td><a href="#get-api-wifi-power-saving"><span class="method get">GET</span> <code>/api/wifi_power_saving</code></a></td><td>Indica si el ahorro de energía Wi-Fi está activado</td></tr>
@@ -225,6 +228,37 @@
 <p>Campos: ver <a href="#schema-ethernet">Ethernet</a>.</p>
 <h4>Respuesta 400 <small>Placa desconocida o ausente</small></h4>
 </div>
+<div class="endpoint" id="get-api-extensions">
+<h3><span class="method get">GET</span> <code>/api/extensions</code></h3>
+<p><b>Extensiones modulares y configuración del bus I2C compartido</b></p>
+<h4>Respuesta 200 <small>Estado actual del bus I2C, extensiones registradas, esquema de configuración y valores</small></h4>
+<p>Campos: ver <a href="#schema-extensions">Extensions</a>.</p>
+</div>
+<div class="endpoint" id="post-api-extensions">
+<h3><span class="method post">POST</span> <code>/api/extensions</code></h3>
+<p><b>Configurar los pines I2C compartidos o una extensión</b></p>
+<p>O bien los pines I2C (<code>sda</code> y <code>scl</code>; se rechaza mientras una extensión I2C esté activada; <code>-1</code> en ambos los borra), o bien una extensión (<code>id</code>, <code>enabled</code> opcional, y cualquiera de sus ajustes declarados, por clave). Los ajustes se comprueban según su tipo y rango y se fusionan con los actuales; una clave desconocida o un valor incorrecto se rechaza y nada cambia. Cuerpo JSON o campos de formulario. Para el HC-SR04 (<code>id: hcsr04</code>), la distancia con depósito lleno (<code>full_dist_cm</code>) debe ser de al menos 2 cm y estrictamente menor que la distancia con depósito vacío (<code>empty_dist_cm</code>). El umbral de nivel bajo (<code>alert_percent</code>) es un entero de 0 a 100.</p>
+<h4>Cuerpo de la petición <small>application/json</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><code>sda</code></td><td>integer</td><td>GPIO SDA, -1 para borrarlo</td></tr>
+  <tr><td><code>scl</code></td><td>integer</td><td>GPIO SCL, -1 para borrarlo</td></tr>
+  <tr><td><code>id</code></td><td>string</td><td>Extensión que configurar</td></tr>
+  <tr><td><code>enabled</code></td><td>boolean</td><td></td></tr>
+  <tr><td><i>cualquier otro nombre</i></td><td>string</td><td>Un ajuste declarado de la extensión, por clave</td></tr>
+</table>
+</div>
+<h4>Respuesta 200 <small>Estado de las extensiones actualizado</small></h4>
+<p>Campos: ver <a href="#schema-extensions">Extensions</a>.</p>
+<h4>Respuesta 400 <small>Configuración de pines o de extensión no válida</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><code>error</code></td><td>string</td><td></td></tr>
+</table>
+</div>
+</div>
 <div class="endpoint" id="get-api-mqtt">
 <h3><span class="method get">GET</span> <code>/api/mqtt</code></h3>
 <p><b>Ajustes de MQTT y estado de la conexión</b></p>
@@ -298,23 +332,24 @@
 </div>
 <div class="endpoint" id="get-api-access">
 <h3><span class="method get">GET</span> <code>/api/access</code></h3>
-<p><b>Dominios bajo los cuales el pincho acepta responder</b></p>
+<p><b>Dominios con los que el pincho acepta responder, y si pide una contraseña</b></p>
 <p>Además de su dirección IP y <code>open-firenet.local</code>, consulte „Quién puede llamarla“ más arriba.</p>
 <h4>Respuesta 200 <small>Los dominios añadidos</small></h4>
 <p>Campos: ver <a href="#schema-access">Access</a>.</p>
 </div>
 <div class="endpoint" id="post-api-access">
 <h3><span class="method post">POST</span> <code>/api/access</code></h3>
-<p><b>Configurar los dominios añadidos</b></p>
+<p><b>Definir los dominios añadidos, o cambiar la contraseña</b></p>
+<p>Un campo omitido conserva su valor.</p>
 <h4>Cuerpo de la petición <small>application/json</small></h4>
-<div class="table-wrap">
-<table class="fields">
-  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
-  <tr><td><code>extra_hosts</code></td><td>string</td><td>Un dominio por línea (las comas y espacios también sirven de separación); un texto vacío los elimina todos. Cada entrada debe contener al menos un punto intermedio (<code>example.org</code>, no <code>org</code>), y cubre también sus subdominios. Máximo 8 entradas de 63 caracteres; se descartan las que no cumplan estas reglas.</td></tr>
-</table>
-</div>
+<p>Campos: ver <a href="#schema-accesschange">AccessChange</a>.</p>
+<h4>Cuerpo de la petición <small>application/x-www-form-urlencoded</small></h4>
+<p>Campos: ver <a href="#schema-accesschange">AccessChange</a>.</p>
 <h4>Respuesta 200 <small>Los dominios guardados</small></h4>
 <p>Campos: ver <a href="#schema-access">Access</a>.</p>
+<h4>Respuesta 400 <small><code>password_too_long</code>: más de 64 caracteres</small></h4>
+<h4>Respuesta 403 <small><code>update_password_required</code>: hay una contraseña de actualización definida y <code>current_password</code> falta o es incorrecta</small></h4>
+<h4>Respuesta 429 <small><code>too_many_attempts</code>: 5 contraseñas de actualización incorrectas seguidas desde esta dirección; <code>Retry-After</code> da la espera en segundos</small></h4>
 </div>
 <div class="endpoint" id="get-api-display">
 <h3><span class="method get">GET</span> <code>/api/display</code></h3>
@@ -471,6 +506,14 @@
 </div>
 <h2 id="schemas">Objetos</h2>
 <p>Los objetos intercambiados con el pincho, referenciados arriba.</p>
+<h3 id="schema-extensions">Extensions</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><code>i2c</code></td><td>objeto</td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>lista de objeto</td><td></td></tr>
+</table>
+</div>
 <h3 id="schema-display">Display</h3>
 <div class="table-wrap">
 <table class="fields">
@@ -516,6 +559,18 @@
   <tr><td><code>extra_hosts</code></td><td>lista de string</td><td>Dominios añadidos por el usuario</td></tr>
   <tr><td><code>max_extra_hosts</code></td><td>integer</td><td></td></tr>
   <tr><td><code>host</code></td><td>string</td><td>Nombre al que se dirigió esta solicitud</td></tr>
+  <tr><td><code>password_set</code></td><td>boolean</td><td>La página y la API piden una contraseña (firmware 6.0)</td></tr>
+  <tr><td><code>update_password_set</code></td><td>boolean</td><td>Las actualizaciones inalámbricas piden una contraseña. Mientras la página no tenga ninguna, una contraseña nueva debe ir acompañada de <code>current_password</code></td></tr>
+  <tr><td><code>restart</code></td><td>boolean</td><td>Presente y true cuando el pincho se reinicia tras esta respuesta: la contraseña se quitó mientras las actualizaciones inalámbricas la usaban, y estas la conservan hasta un reinicio</td></tr>
+</table>
+</div>
+<h3 id="schema-accesschange">AccessChange</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><code>extra_hosts</code></td><td>string</td><td>Un dominio por línea (las comas y espacios también sirven de separación); un texto vacío los elimina todos. Cada entrada debe contener al menos un punto intermedio (<code>example.org</code>, no <code>org</code>), y cubre también sus subdominios. Máximo 8 entradas de 63 caracteres; se descartan las que no cumplan estas reglas.</td></tr>
+  <tr><td><code>password</code></td><td>string</td><td>Contraseña nueva de la página, la API y las actualizaciones inalámbricas; un texto vacío la quita. Envíela como campo de formulario cuando contenga comillas o barras invertidas.</td></tr>
+  <tr><td><code>current_password</code></td><td>string</td><td>La contraseña de actualización actual, necesaria con <code>password</code> mientras haya una contraseña de actualización definida (con el instalador) y la página no tenga ninguna</td></tr>
 </table>
 </div>
 <h3 id="schema-health">Health</h3>
@@ -552,6 +607,7 @@
   <tr><td><code>stove</code> <span class="req">obligatorio</span></td><td><a href="#schema-stove">Stove</a></td><td></td></tr>
   <tr><td><code>sensors</code> <span class="req">obligatorio</span></td><td><a href="#schema-sensors">Sensors</a></td><td></td></tr>
   <tr><td><code>controls</code> <span class="req">obligatorio</span></td><td><a href="#schema-controlsstate">ControlsState</a></td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>objeto, cualquier nombre → objeto</td><td>Extensiones registradas, indexadas por id. Los valores del HC-SR04 son distance_cm, fill_percent y low_level bajo hcsr04.values.</td></tr>
   <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>OFF</code></td><td>Modo Wi-Fi: AP durante la configuración, STA en el Wi-Fi de casa, OFF en modo Ethernet sin el punto de acceso de emergencia</td></tr>
   <tr><td><code>network_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>ETH</code> | <code>OFF</code></td><td>Interfaz de red activa; Ethernet tiene prioridad sobre el punto de acceso de emergencia</td></tr>
   <tr><td><code>ethernet_enabled</code></td><td>boolean</td><td>Funciona en modo Ethernet, también mientras el punto de acceso de emergencia está abierto</td></tr>
@@ -601,7 +657,8 @@
   <tr><td><code>psram_size</code></td><td>integer</td><td>Tamaño total de la PSRAM en bytes (0 si está ausente o deshabilitada)</td></tr>
   <tr><td><code>free_psram</code></td><td>integer</td><td>Memoria PSRAM libre en bytes (0 si está ausente o deshabilitada)</td></tr>
   <tr><td><code>ota_slot_bytes</code></td><td>integer</td><td>Tamaño en bytes de la partición donde se escribe una actualización inalámbrica. Un firmware mayor debe instalarse por USB</td></tr>
-  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>Se solicita una contraseña para las actualizaciones inalámbricas. Se configura o elimina por USB con el instalador, nunca por la red</td></tr>
+  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>Se pide una contraseña para las actualizaciones inalámbricas. Se define o se quita por USB con el instalador, o (firmware 6.0) con la contraseña de la página</td></tr>
+  <tr><td><code>web_password_set</code></td><td>boolean</td><td>La página y la API piden una contraseña (firmware 6.0), la misma que para las actualizaciones inalámbricas</td></tr>
   <tr><td><code>connected</code></td><td>boolean</td><td>Igual que <code>version_ack</code></td></tr>
 </table>
 </div>
@@ -809,6 +866,7 @@
   <tr><td><code>build_date</code></td><td>string</td><td></td></tr>
   <tr><td><code>build_time</code></td><td>string</td><td></td></tr>
   <tr><td><code>target</code></td><td>string</td><td></td></tr>
+  <tr><td><code>auth</code></td><td>boolean</td><td>La página y la API piden una contraseña (firmware 6.0). Esta respuesta en sí nunca la pide</td></tr>
 </table>
 </div>
 <h3 id="schema-updatestatus">UpdateStatus</h3>

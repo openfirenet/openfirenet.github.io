@@ -1,4 +1,4 @@
-<!-- source: 52d2ab578ef5 -->
+<!-- source: 40ea9fac7bb2 -->
 <!-- title: API REST - Open Firenet -->
 <!-- description: Panoramica dell'API REST locale del bridge Open Firenet: lettura dello stato della stufa e invio di comandi tramite standard HTTP e JSON. -->
 <h1>API REST</h1>
@@ -20,7 +20,8 @@
   <tr><td><a href="api-reference.html#get-api-version"><code>/api/version</code></a></td><td><a href="api-reference.html#get-api-version"><span class="method get">GET</span></a></td><td>Versione del firmware e data di compilazione</td></tr>
   <tr><td><a href="api-reference.html#get-api-mqtt"><code>/api/mqtt</code></a></td><td><a href="api-reference.html#get-api-mqtt"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-mqtt"><span class="method post">POST</span></a></td><td>Impostazioni MQTT e stato della connessione, vedi <a href="mqtt.html">MQTT</a></td></tr>
   <tr><td><a href="api-reference.html#get-api-txgap"><code>/api/txgap</code></a></td><td><a href="api-reference.html#get-api-txgap"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-txgap"><span class="method post">POST</span></a></td><td>Intervallo tra i messaggi inviati alla stufa (da 50 a 600 ms, predefinito 150)</td></tr>
-  <tr><td><a href="api-reference.html#get-api-access"><code>/api/access</code></a></td><td><a href="api-reference.html#get-api-access"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-access"><span class="method post">POST</span></a></td><td>Nomi aggiuntivi con cui il bridge accetta di rispondere</td></tr>
+  <tr><td><a href="api-reference.html#get-api-access"><code>/api/access</code></a></td><td><a href="api-reference.html#get-api-access"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-access"><span class="method post">POST</span></a></td><td>Nomi aggiuntivi con cui il bridge accetta di rispondere; impostare, cambiare o rimuovere la password</td></tr>
+  <tr><td><a href="api-reference.html#get-api-extensions"><code>/api/extensions</code></a></td><td><a href="api-reference.html#get-api-extensions"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-extensions"><span class="method post">POST</span></a></td><td>Estensioni come il <a href="pellet-level.html">sensore di livello pellet</a>: impostazioni, valori, pin I2C condivisi</td></tr>
   <tr><td><a href="api-reference.html#get-api-wifi-power-saving"><code>/api/wifi_power_saving</code></a></td><td><a href="api-reference.html#get-api-wifi-power-saving"><span class="method get">GET</span></a> <a href="api-reference.html#post-api-wifi-power-saving"><span class="method post">POST</span></a></td><td>Risparmio energetico Wi-Fi, attivo o no</td></tr>
   <tr><td><a href="api-reference.html#get-api-scan"><code>/api/scan</code></a></td><td><a href="api-reference.html#get-api-scan"><span class="method get">GET</span></a></td><td>Reti Wi-Fi viste dal bridge</td></tr>
   <tr><td><a href="api-reference.html#post-api-wifi"><code>/api/wifi</code></a></td><td><a href="api-reference.html#post-api-wifi"><span class="method post">POST</span></a></td><td>Impostare la rete Wi-Fi, poi riavviare</td></tr>
@@ -37,6 +38,10 @@
 <h2>Autorizzazioni di accesso</h2>
 <p>Programmi della vostra rete locale: Home Assistant, script, <code>curl</code>, Node-RED. Oltre all'interfaccia web del bridge stesso. Dal firmware 4.0, le pagine web aperte in un browser da altri domini non possono effettuare chiamate: il bridge risponde 403 a richieste che indicano un'altra pagina come origine e non invia intestazioni cross-origin.</p>
 <p>Il bridge risponde al suo indirizzo IP, a nomi di dominio privi di punto e a <code>open-firenet.local</code>. Qualsiasi altro nome host deve essere preventivamente aggiunto nella scheda Bridge, Rete, sezione "Accesso alla pagina" (o tramite <code>/api/access</code>); in caso contrario il bridge risponde 403 con un payload JSON che indica il proprio indirizzo IP.</p>
+<h3 id="password">Password</h3>
+<p>Dal firmware 6.0 la pagina e l'API possono chiedere una password (spenta per impostazione predefinita), nome utente <code>admin</code>. Impostatela nella scheda Bridge, Rete, sezione "Accesso alla pagina", oppure con l'installer via USB; è anche la password degli aggiornamenti wireless. Il bridge usa l'autenticazione HTTP Digest: la password stessa non passa mai sulla rete, e una richiesta intercettata non può essere rinviata, ma i dati viaggiano comunque in chiaro. <code>/api/version</code> resta aperto e indica se è chiesta una password (<code>auth</code>).</p>
+<pre><code>curl --digest -u admin:PASSWORD http://open-firenet.local/api/state</code></pre>
+<p>In Python, <code>requests</code> con <code>HTTPDigestAuth("admin", password)</code>. Dopo 5 password errate da un indirizzo, quell'indirizzo attende 30 secondi, poi di più. Una password dimenticata si sostituisce con l'installer, con il bridge collegato al computer via USB.</p>
 
 <h2>Leggere lo stato</h2>
 <pre><code>curl http://open-firenet.local/api/state</code></pre>

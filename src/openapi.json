@@ -3,7 +3,7 @@
  "info": {
   "title": "Open Firenet bridge API",
   "version": "5.4.0",
-  "description": "Local REST API of the Open Firenet bridge, the ESP32-S3 that replaces the RIKA Firenet stick. It is served on your\nnetwork at `http://open-firenet.local` (or the bridge's IP address), without key or account.\n\nUnits are natural ones: temperatures in °C, power in percent, readable mode names.\n\n**Field names.** Only the recommended names are described here, the ones used by the Home Assistant integration\nand by MQTT. For historical reasons the bridge also accepts older aliases in commands (for example\n`tempRoomTarget` for `target_temperature`, or the plain-text form `onOff=1; heatingPower=70;`), and\n`GET /api/controls` also returns the settings under the stove's own names and units (`onOff`, `tempRoomTarget`\nin tenths of a degree...). New code should not rely on them.\n\n**Who can call it.** Programs on your network (Home Assistant, scripts, `curl`) and the bridge's own web page.\nA page of another website opened in a browser cannot: the bridge sends no cross-origin permission and answers\n403 to a request that names another page as its origin, or that was addressed to a name other than its IP\naddress, a name without a dot, a `.local` name, or a domain you added in the Bridge tab, section Access\n(`/api/access`). The 403 is JSON: `refused` tells which check refused (`host` or `origin`) and `ip` gives the\naddress that always works.\n\n**Before the stove is linked.** Until the stove has answered, `version_ack` is `false`, the stove model and\nfirmware version are `null`, and the other values are defaults, not measurements.\n",
+  "description": "Local REST API of the Open Firenet bridge, the ESP32-S3 that replaces the RIKA Firenet stick. It is served on your\nnetwork at `http://open-firenet.local` (or the bridge's IP address), without key or account.\n\nUnits are natural ones: temperatures in °C, power in percent, readable mode names.\n\n**Field names.** Only the recommended names are described here, the ones used by the Home Assistant integration\nand by MQTT. For historical reasons the bridge also accepts older aliases in commands (for example\n`tempRoomTarget` for `target_temperature`, or the plain-text form `onOff=1; heatingPower=70;`), and\n`GET /api/controls` also returns the settings under the stove's own names and units (`onOff`, `tempRoomTarget`\nin tenths of a degree...). New code should not rely on them.\n\n**Who can call it.** Programs on your network (Home Assistant, scripts, `curl`) and the bridge's own web page.\nA page of another website opened in a browser cannot: the bridge sends no cross-origin permission and answers\n403 to a request that names another page as its origin, or that was addressed to a name other than its IP\naddress, a name without a dot, a `.local` name, or a domain you added in the Bridge tab, section Access\n(`/api/access`). The 403 is JSON: `refused` tells which check refused (`host` or `origin`) and `ip` gives the\naddress that always works.\n\n**Password.** Optional and off by default (firmware 6.0). When the owner has set one, the page and every path\nexcept `/api/version` ask for it with HTTP Digest authentication (RFC 7616, MD5, `qop=auth`), user name `admin`:\n`curl --digest -u admin:PASSWORD http://open-firenet.local/api/state`, `requests.auth.HTTPDigestAuth` in Python,\n`aiohttp.DigestAuthMiddleware`. Basic authentication is not accepted: the bridge speaks plain HTTP, and Digest\nnever sends the password itself. Without it the answer is 401 with a `WWW-Authenticate` challenge; a nonce is\ngood for 10 minutes, an older one gets `stale=true`. `qop=auth` is required, and each nonce count (`nc`) is\naccepted once per nonce: a request sent again as it was gets `stale=true` too, and clients then retry with a new\nnonce by themselves. After 5 wrong passwords in a row from one\naddress, that address gets 429 with `Retry-After` for 30 seconds, then twice as long at each new series (at most\n15 minutes). The password is set, changed or removed with `POST /api/access`, or over USB with the installer\n(serial command `SETWEBPASS:<password>`), which also replaces a forgotten one. It is also the password of\nwireless updates.\n\n**Before the stove is linked.** Until the stove has answered, `version_ack` is `false`, the stove model and\nfirmware version are `null`, and the other values are defaults, not measurements.\n",
   "license": {
    "name": "AGPL-3.0",
    "url": "https://github.com/openfirenet/open-firenet/blob/main/LICENSE"
@@ -35,6 +35,12 @@
   },
   {
    "name": "Diagnostics"
+  }
+ ],
+ "security": [
+  {},
+  {
+   "digest": []
   }
  ],
  "paths": {
@@ -98,6 +104,91 @@
      },
      "400": {
       "description": "Unknown or missing board"
+     }
+    }
+   }
+  },
+  "/api/extensions": {
+   "get": {
+    "tags": [
+     "Bridge"
+    ],
+    "summary": "Modular extensions and shared I2C bus configuration",
+    "responses": {
+     "200": {
+      "description": "Current I2C bus status, registered extensions, configuration schema and values",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Extensions"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Bridge"
+    ],
+    "summary": "Configure shared I2C pins or an extension",
+    "description": "Either the I2C pins (`sda` and `scl`; refused while an I2C extension is enabled; `-1` for both clears them), or one extension (`id`, optional `enabled`, and any of its declared settings by key). Settings are checked against their type and range and merged into the current ones; an unknown key or a bad value is refused and nothing changes. JSON body or form fields. For the HC-SR04 (`id: hcsr04`), the full distance (`full_dist_cm`) must be at least 2 cm and strictly less than the empty distance (`empty_dist_cm`). The low-level threshold (`alert_percent`) is an integer from 0 to 100.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "sda": {
+          "type": "integer",
+          "description": "SDA GPIO, -1 to clear"
+         },
+         "scl": {
+          "type": "integer",
+          "description": "SCL GPIO, -1 to clear"
+         },
+         "id": {
+          "type": "string",
+          "description": "Extension to configure"
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "additionalProperties": {
+         "type": "string",
+         "description": "A declared setting of the extension, by key"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Updated extensions state",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Extensions"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid pin or extension configuration",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
      }
     }
    }
@@ -375,7 +466,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/scan": {
@@ -517,7 +609,7 @@
     "tags": [
      "Bridge"
     ],
-    "summary": "Domains under which the bridge accepts to answer",
+    "summary": "Domains under which the bridge accepts to answer, and whether it asks for a password",
     "description": "Besides its IP address and `open-firenet.local`, see \"Who can call it\" above.",
     "responses": {
      "200": {
@@ -536,19 +628,19 @@
     "tags": [
      "Bridge"
     ],
-    "summary": "Set the added domains",
+    "summary": "Set the added domains, or change the password",
+    "description": "A field left out keeps its value.",
     "requestBody": {
      "required": true,
      "content": {
       "application/json": {
        "schema": {
-        "type": "object",
-        "properties": {
-         "extra_hosts": {
-          "type": "string",
-          "description": "One domain per line (commas and spaces also separate them); an empty text removes them all. An entry needs at least one dot inside (`example.org`, not `org`), and also covers the names under it. At most 8 entries of 63 characters; entries that do not fit these rules are dropped."
-         }
-        }
+        "$ref": "#/components/schemas/AccessChange"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/AccessChange"
        }
       }
      }
@@ -563,6 +655,15 @@
         }
        }
       }
+     },
+     "400": {
+      "description": "`password_too_long`: more than 64 characters"
+     },
+     "403": {
+      "description": "`update_password_required`: an update password is set and `current_password` is missing or wrong"
+     },
+     "429": {
+      "description": "`too_many_attempts`: 5 wrong update passwords in a row from this address; `Retry-After` gives the wait in seconds"
      }
     }
    }
@@ -957,6 +1058,13 @@
   }
  },
  "components": {
+  "securitySchemes": {
+   "digest": {
+    "type": "http",
+    "scheme": "digest",
+    "description": "Only when the owner has set a password; user name `admin`"
+   }
+  },
   "responses": {
    "StoveNotReady": {
     "description": "The stove is not linked, or has not sent its settings yet (a few seconds after the link comes up). Nothing was sent; try again.",
@@ -1010,6 +1118,69 @@
    }
   },
   "schemas": {
+   "Extensions": {
+    "type": "object",
+    "properties": {
+     "i2c": {
+      "type": "object",
+      "properties": {
+       "ready": {
+        "type": "boolean"
+       },
+       "sda": {
+        "type": "integer"
+       },
+       "scl": {
+        "type": "integer"
+       }
+      }
+     },
+     "extensions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "i2c_address": {
+         "type": "integer"
+        },
+        "enabled": {
+         "type": "boolean"
+        },
+        "running": {
+         "type": "boolean"
+        },
+        "healthy": {
+         "type": "boolean"
+        },
+        "fault": {
+         "type": "boolean"
+        },
+        "status": {
+         "type": "string"
+        },
+        "config_fields": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "values": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
    "Mode": {
     "type": "string",
     "enum": [
@@ -1177,6 +1348,35 @@
      "host": {
       "type": "string",
       "description": "Name this request was addressed to"
+     },
+     "password_set": {
+      "type": "boolean",
+      "description": "The page and the API ask for a password (firmware 6.0)"
+     },
+     "update_password_set": {
+      "type": "boolean",
+      "description": "Wireless updates ask for a password. While the page has none, a new password must come with `current_password`"
+     },
+     "restart": {
+      "type": "boolean",
+      "description": "Present and true when the bridge restarts after this answer: the password was removed while wireless updates used it, and they keep it until a restart"
+     }
+    }
+   },
+   "AccessChange": {
+    "type": "object",
+    "properties": {
+     "extra_hosts": {
+      "type": "string",
+      "description": "One domain per line (commas and spaces also separate them); an empty text removes them all. An entry needs at least one dot inside (`example.org`, not `org`), and also covers the names under it. At most 8 entries of 63 characters; entries that do not fit these rules are dropped."
+     },
+     "password": {
+      "type": "string",
+      "description": "New password of the page, the API and wireless updates; an empty text removes it. Send it form-encoded when it holds quotes or backslashes."
+     },
+     "current_password": {
+      "type": "string",
+      "description": "The current update password, needed with `password` while an update password is set (with the installer) and the page has none"
      }
     }
    },
@@ -1315,6 +1515,36 @@
      },
      "controls": {
       "$ref": "#/components/schemas/ControlsState"
+     },
+     "extensions": {
+      "type": "object",
+      "description": "Registered extensions keyed by id. HC-SR04 values are distance_cm, fill_percent and low_level under hcsr04.values.",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "enabled": {
+         "type": "boolean",
+         "description": "The user's choice, kept across restarts"
+        },
+        "running": {
+         "type": "boolean"
+        },
+        "healthy": {
+         "type": "boolean"
+        },
+        "fault": {
+         "type": "boolean",
+         "description": "Stopped after a failure; started again automatically after a delay (30 s, doubling up to 30 min)"
+        },
+        "status": {
+         "type": "string"
+        },
+        "values": {
+         "type": "object",
+         "description": "Value key -> number, boolean or null (null when not valid or not finite)"
+        }
+       }
+      }
      },
      "wifi_mode": {
       "type": "string",
@@ -1526,7 +1756,11 @@
      },
      "ota_password_set": {
       "type": "boolean",
-      "description": "A password is asked for wireless updates. It is set or removed over USB with the installer, never over the network"
+      "description": "A password is asked for wireless updates. It is set or removed over USB with the installer, or (firmware 6.0) with the page's password"
+     },
+     "web_password_set": {
+      "type": "boolean",
+      "description": "The page and the API ask for a password (firmware 6.0), the same as for wireless updates"
      },
      "connected": {
       "type": "boolean",
@@ -2128,6 +2362,10 @@
      },
      "target": {
       "type": "string"
+     },
+     "auth": {
+      "type": "boolean",
+      "description": "The page and the API ask for a password (firmware 6.0). This answer itself never does"
      }
     }
    },
