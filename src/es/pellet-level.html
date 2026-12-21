@@ -1,0 +1,89 @@
+<!-- source: ed569deaa8a9 -->
+<!-- title: Sensor de nivel de pellets - Open Firenet -->
+<!-- description: Un sensor de distancia VL53L0X o HC-SR04 conectado al pincho y montado encima de los pellets da el nivel del depósito y un aviso de nivel bajo. Qué comprar, cómo conectarlo y configurarlo. -->
+<h1>Sensor de nivel de pellets</h1>
+<p class="lead">Un pequeño sensor de distancia, montado en lo alto del depósito y conectado al pincho, mide a qué profundidad están los pellets. El pincho obtiene de ello el nivel del depósito y un aviso de nivel bajo (desde Open Firenet 6.0). Se pueden usar dos sensores: el <a href="#vl53l0x">VL53L0X</a>, contribución de eisi484, que da también los pellets restantes, y el <a href="#hc-sr04">HC-SR04</a>, contribución de Nounours-82.</p>
+
+<h2 id="vl53l0x">VL53L0X</h2>
+
+<h3>Qué hace falta</h3>
+<ul>
+  <li>Una placa <b>VL53L0X</b>: la placa I2C morada habitual "VL53L0X V2", unos pocos euros.</li>
+  <li>Cuatro cables, y una placa del pincho en la que se puedan alcanzar dos pines GPIO libres, <code>3.3V</code> y <code>GND</code>.</li>
+  <li>Algo para sujetar el sensor en lo alto del depósito, apuntando a los pellets: por ejemplo una pequeña caja plana impresa en 3D en la bisagra de la tapa.</li>
+</ul>
+
+<h3>Conexión</h3>
+<table>
+  <thead><tr><th>Sensor</th><th>Pincho</th></tr></thead>
+  <tbody>
+    <tr><td><code>VIN</code></td><td><code>3.3V</code></td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code></td></tr>
+    <tr><td><code>SDA</code></td><td>un GPIO libre</td></tr>
+    <tr><td><code>SCL</code></td><td>otro GPIO libre</td></tr>
+  </tbody>
+</table>
+<p><code>GPIO1</code> y <code>XSHUT</code> del sensor quedan sin conectar. Anote los dos números de GPIO: la página los pide.</p>
+
+<h3>Configuración</h3>
+<p>El sensor forma parte del firmware y está <b>desactivado por defecto</b>.</p>
+<ol>
+  <li>Abra la página del pincho, luego <b>Pincho</b> y la pestaña <b>Extensiones</b>.</li>
+  <li>En <b>Bus I2C compartido</b>, introduzca los números de GPIO de <code>SDA</code> y <code>SCL</code>, y pulse <b>Guardar</b>.</li>
+  <li>En <b>Sensor de nivel de pellets (VL53L0X)</b>, active <b>Activada</b>, ajuste los valores de abajo y pulse <b>Guardar</b>.</li>
+</ol>
+<ul>
+  <li><b>Altura del depósito</b>: distancia del sensor al fondo del depósito (cm).</li>
+  <li><b>Distancia con depósito lleno</b>: distancia del sensor a los pellets con el depósito lleno (cm).</li>
+  <li><b>Capacidad del depósito</b>: pellets en un depósito lleno (kg).</li>
+  <li><b>Aviso de nivel bajo por debajo de</b>: el nivel (%) por debajo del cual se activa el aviso "Nivel de pellets bajo".</li>
+</ul>
+
+<h3>Qué se obtiene</h3>
+<p>El sensor se lee cada 10 segundos, y los valores son la media de las 5 últimas lecturas. La página de la estufa muestra una tarjeta con la distancia, el nivel, los pellets restantes y el aviso.</p>
+<ul>
+  <li><b>MQTT</b>: los valores se publican, y aparecen solos en Home Assistant cuando el descubrimiento de Home Assistant está marcado. Vea <a href="mqtt.html">MQTT</a>.</li>
+  <li><b>API REST</b>: en <code>/api/state</code> bajo <code>extensions.pellet_level.values</code>, descritos en <code>/api/extensions</code>. Vea <a href="api.html">API REST</a>.</li>
+</ul>
+<p>Si el sensor no se encuentra o fallan 5 lecturas seguidas, la pestaña Extensiones lo muestra averiado con el motivo, y el pincho vuelve a intentarlo más tarde por sí mismo.</p>
+<h2 id="hc-sr04">HC-SR04</h2>
+
+<h3>Qué hace falta</h3>
+<ul>
+  <li>Un sensor de distancia por ultrasonidos <b>HC-SR04</b>.</li>
+  <li>Cuatro cables, y una placa del pincho en la que se puedan alcanzar dos pines GPIO libres y <code>GND</code>.</li>
+  <li>Si la salida <code>ECHO</code> del sensor es de 5 V: un adaptador de nivel o un divisor de tensión, porque los pines del ESP32-S3 admiten 3,3 V.</li>
+</ul>
+
+<h3>Conexión</h3>
+<table>
+  <thead><tr><th>Sensor</th><th>Pincho</th></tr></thead>
+  <tbody>
+    <tr><td><code>TRIG</code></td><td>un GPIO libre</td></tr>
+    <tr><td><code>ECHO</code></td><td>otro GPIO libre, a través del adaptador o del divisor si es de 5 V</td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code> (masa común)</td></tr>
+  </tbody>
+</table>
+<p>Alimente el sensor como lo pida su placa. Anote los dos números de GPIO: la página los pide.</p>
+
+<h3>Configuración</h3>
+<p>El sensor forma parte del firmware y está <b>desactivado por defecto</b>.</p>
+<ol>
+  <li>Abra la página del pincho, luego <b>Pincho</b> y la pestaña <b>Extensiones</b>.</li>
+  <li>En <b>Nivel del depósito (HC-SR04)</b>, introduzca los números de GPIO de <code>TRIG</code> y <code>ECHO</code>, active <b>Activada</b>, ajuste los valores de abajo y pulse <b>Guardar</b>.</li>
+</ol>
+<ul>
+  <li><b>Distancia con depósito vacío</b>: distancia del sensor al fondo del depósito (cm, 400 como máximo).</li>
+  <li><b>Distancia con depósito lleno</b>: distancia del sensor a los pellets con el depósito lleno (cm, al menos 2 y menos que la distancia con depósito vacío).</li>
+  <li><b>Umbral de nivel bajo</b>: el nivel (%) igual o inferior al cual se activa el aviso "Nivel de pellets bajo" (10 % por defecto).</li>
+</ul>
+
+<h3>Qué se obtiene</h3>
+<p>El sensor se lee cada segundo, y los valores son la mediana de los 7 últimos ecos: un cambio duradero aparece en unos 4 segundos. La página de la estufa muestra la distancia, el nivel (0 % a la distancia con depósito vacío, 100 % a la distancia con depósito lleno) y el aviso.</p>
+<ul>
+  <li><b>MQTT</b>: los valores se publican, y aparecen solos en Home Assistant cuando el descubrimiento de Home Assistant está marcado. Vea <a href="mqtt.html">MQTT</a>.</li>
+  <li><b>API REST</b>: en <code>/api/state</code> bajo <code>extensions.hcsr04.values</code>, descritos en <code>/api/extensions</code>. Vea <a href="api.html">API REST</a>.</li>
+</ul>
+<p>Un eco que falta o fuera de rango vacía en el acto los valores (<code>null</code> en la API); el siguiente eco válido empieza una nueva serie.</p>
+
+<p>Preguntas o un problema con el sensor: <a href="https://github.com/openfirenet/open-firenet/issues/new/choose">abra una issue</a>.</p>

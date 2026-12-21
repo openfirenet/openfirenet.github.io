@@ -73,6 +73,7 @@
           <a href="../fr/compatibility.html">Compatibilité des poêles</a>
           <a href="../fr/hardware.html">Matériel</a>
           <a href="../fr/screen.html">Écran de la clé</a>
+          <a href="../fr/pellet-level.html">Capteur de niveau de pellets</a>
         </div>
       </details>
       <details class="nav-group active">
@@ -99,11 +100,12 @@
 </header>
 <main>
 <h1>Référence de l'API</h1>
-<p class="lead">Toutes les adresses de la clé, avec leurs champs, types, unités et plages. Générée à partir de la <a href="../openapi.yaml">description OpenAPI</a> du firmware 5.4.0.</p>
+<p class="lead">Toutes les adresses de la clé, avec leurs champs, types, unités et plages. Générée à partir de la <a href="../openapi.yaml">description OpenAPI</a> du firmware 6.0.0.</p>
 <p>API REST locale de la clé Open Firenet, l'ESP32-S3 qui remplace la clé RIKA Firenet. Elle est servie sur votre réseau à l'adresse <code>http://open-firenet.local</code> (ou à l'adresse IP de la clé), sans clé d'API ni compte.</p>
 <p>Les unités sont naturelles : températures en °C, puissance en pourcentage, noms de modes lisibles.</p>
 <p><b>Noms des champs.</b> Seuls les noms recommandés sont décrits ici, ceux qu'utilisent l'intégration Home Assistant et MQTT. Pour des raisons historiques, la clé accepte aussi d'anciens alias dans les commandes (par exemple <code>tempRoomTarget</code> pour <code>target_temperature</code>, ou la forme texte <code>onOff=1; heatingPower=70;</code>), et <code>GET /api/controls</code> renvoie aussi les réglages sous les noms et unités du poêle (<code>onOff</code>, <code>tempRoomTarget</code> en dixièmes de degré...). Un nouveau code ne doit pas s'appuyer dessus.</p>
 <p><b>Qui peut l'appeler.</b> Les programmes de votre réseau (Home Assistant, scripts, <code>curl</code>) et la page web de la clé elle-même. Une page d'un autre site ouverte dans un navigateur ne le peut pas : la clé n'envoie aucune autorisation cross-origin et répond 403 à une requête qui indique une autre page comme origine, ou qui est adressée à un autre nom que son adresse IP, un nom sans point, un nom en <code>.local</code> ou un domaine ajouté dans l'onglet Bridge, section Accès à la page (<code>/api/access</code>). Le 403 est en JSON : <code>refused</code> indique quelle vérification a refusé (<code>host</code> ou <code>origin</code>) et <code>ip</code> donne l'adresse qui fonctionne toujours.</p>
+<p><b>Mot de passe.</b> Facultatif et désactivé par défaut (firmware 6.0). Quand le propriétaire en a défini un, la page et tous les chemins sauf <code>/api/version</code> le demandent avec l'authentification HTTP Digest (RFC 7616, MD5, <code>qop=auth</code>), nom d'utilisateur <code>admin</code> : <code>curl --digest -u admin:MOTDEPASSE http://open-firenet.local/api/state</code>, <code>requests.auth.HTTPDigestAuth</code> en Python, <code>aiohttp.DigestAuthMiddleware</code>. L'authentification Basic n'est pas acceptée : la clé parle en HTTP simple, et Digest n'envoie jamais le mot de passe lui-même. Sans lui, la réponse est 401 avec un défi <code>WWW-Authenticate</code> ; un nonce est valable 10 minutes, un plus ancien reçoit <code>stale=true</code>. <code>qop=auth</code> est obligatoire, et chaque compteur de nonce (<code>nc</code>) n'est accepté qu'une fois par nonce : une requête renvoyée telle quelle reçoit aussi <code>stale=true</code>, et les clients réessaient alors d'eux-mêmes avec un nouveau nonce. Après 5 mauvais mots de passe de suite depuis une adresse, cette adresse reçoit 429 avec <code>Retry-After</code> pendant 30 secondes, puis deux fois plus longtemps à chaque nouvelle série (15 minutes au plus). Le mot de passe se définit, se change ou se supprime avec <code>POST /api/access</code>, ou par USB avec l'installeur (commande série <code>SETWEBPASS:&lt;password&gt;</code>), qui remplace aussi un mot de passe oublié. C'est aussi le mot de passe des mises à jour sans fil.</p>
 <p><b>Avant que le poêle soit relié.</b> Tant que le poêle n'a pas répondu, <code>version_ack</code> vaut <code>false</code>, le modèle et la version de firmware du poêle valent <code>null</code>, et les autres valeurs sont des valeurs par défaut, pas des mesures.</p>
 <h2>Adresses</h2>
 <div class="table-wrap">
@@ -116,14 +118,16 @@
   <tr><td><a href="#post-api-schedule"><span class="method post">POST</span> <code>/api/schedule</code></a></td><td>Modifier la programmation hebdomadaire</td></tr>
   <tr><td><a href="#get-api-ethernet"><span class="method get">GET</span> <code>/api/ethernet</code></a></td><td>Réglage de la carte Ethernet</td></tr>
   <tr><td><a href="#post-api-ethernet"><span class="method post">POST</span> <code>/api/ethernet</code></a></td><td>Choisir la carte Ethernet, appliqué après redémarrage</td></tr>
+  <tr><td><a href="#get-api-extensions"><span class="method get">GET</span> <code>/api/extensions</code></a></td><td>Extensions modulaires et configuration du bus I2C partagé</td></tr>
+  <tr><td><a href="#post-api-extensions"><span class="method post">POST</span> <code>/api/extensions</code></a></td><td>Configurer les broches I2C partagées ou une extension</td></tr>
   <tr><td><a href="#get-api-mqtt"><span class="method get">GET</span> <code>/api/mqtt</code></a></td><td>Réglages MQTT et état de la connexion</td></tr>
   <tr><td><a href="#post-api-mqtt"><span class="method post">POST</span> <code>/api/mqtt</code></a></td><td>Modifier les réglages MQTT</td></tr>
   <tr><td><a href="#get-api-version"><span class="method get">GET</span> <code>/api/version</code></a></td><td>Version du firmware de la clé</td></tr>
   <tr><td><a href="#get-api-scan"><span class="method get">GET</span> <code>/api/scan</code></a></td><td>Réseaux Wi-Fi vus par la clé</td></tr>
   <tr><td><a href="#post-api-wifi"><span class="method post">POST</span> <code>/api/wifi</code></a></td><td>Choisir le réseau Wi-Fi, puis redémarrer</td></tr>
   <tr><td><a href="#post-api-forget"><span class="method post">POST</span> <code>/api/forget</code></a></td><td>Effacer les réglages enregistrés, puis redémarrer en mode configuration</td></tr>
-  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Domaines sous lesquels la clé accepte de répondre</td></tr>
-  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Choisir les domaines ajoutés</td></tr>
+  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Domaines sous lesquels la clé accepte de répondre, et si elle demande un mot de passe</td></tr>
+  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Choisir les domaines ajoutés, ou changer le mot de passe</td></tr>
   <tr><td><a href="#get-api-display"><span class="method get">GET</span> <code>/api/display</code></a></td><td>Écrans du petit afficheur de la clé</td></tr>
   <tr><td><a href="#post-api-display"><span class="method post">POST</span> <code>/api/display</code></a></td><td>Choisir la carte de l'écran et ordonner ses écrans</td></tr>
   <tr><td><a href="#get-api-wifi-power-saving"><span class="method get">GET</span> <code>/api/wifi_power_saving</code></a></td><td>Si l'économie d'énergie du Wi-Fi est activée</td></tr>
@@ -224,6 +228,37 @@
 <p>Champs : voir <a href="#schema-ethernet">Ethernet</a>.</p>
 <h4>Réponse 400 <small>Carte inconnue ou absente</small></h4>
 </div>
+<div class="endpoint" id="get-api-extensions">
+<h3><span class="method get">GET</span> <code>/api/extensions</code></h3>
+<p><b>Extensions modulaires et configuration du bus I2C partagé</b></p>
+<h4>Réponse 200 <small>État actuel du bus I2C, extensions enregistrées, schéma de configuration et valeurs</small></h4>
+<p>Champs : voir <a href="#schema-extensions">Extensions</a>.</p>
+</div>
+<div class="endpoint" id="post-api-extensions">
+<h3><span class="method post">POST</span> <code>/api/extensions</code></h3>
+<p><b>Configurer les broches I2C partagées ou une extension</b></p>
+<p>Soit les broches I2C (<code>sda</code> et <code>scl</code> ; refusé tant qu'une extension I2C est activée ; <code>-1</code> pour les deux les efface), soit une extension (<code>id</code>, <code>enabled</code> facultatif, et n'importe lesquels de ses réglages déclarés, par clé). Les réglages sont vérifiés selon leur type et leur plage puis fusionnés avec les réglages actuels ; une clé inconnue ou une mauvaise valeur est refusée et rien ne change. Corps JSON ou champs de formulaire. Pour le HC-SR04 (<code>id: hcsr04</code>), la distance à plein (<code>full_dist_cm</code>) doit être d'au moins 2 cm et strictement inférieure à la distance à vide (<code>empty_dist_cm</code>). Le seuil de niveau bas (<code>alert_percent</code>) est un entier de 0 à 100.</p>
+<h4>Corps de la requête <small>application/json</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Champ</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>sda</code></td><td>integer</td><td>GPIO SDA, -1 pour l'effacer</td></tr>
+  <tr><td><code>scl</code></td><td>integer</td><td>GPIO SCL, -1 pour l'effacer</td></tr>
+  <tr><td><code>id</code></td><td>string</td><td>Extension à configurer</td></tr>
+  <tr><td><code>enabled</code></td><td>boolean</td><td></td></tr>
+  <tr><td><i>tout autre nom</i></td><td>string</td><td>Un réglage déclaré de l'extension, par clé</td></tr>
+</table>
+</div>
+<h4>Réponse 200 <small>État des extensions mis à jour</small></h4>
+<p>Champs : voir <a href="#schema-extensions">Extensions</a>.</p>
+<h4>Réponse 400 <small>Configuration de broche ou d'extension invalide</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Champ</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>error</code></td><td>string</td><td></td></tr>
+</table>
+</div>
+</div>
 <div class="endpoint" id="get-api-mqtt">
 <h3><span class="method get">GET</span> <code>/api/mqtt</code></h3>
 <p><b>Réglages MQTT et état de la connexion</b></p>
@@ -297,23 +332,24 @@
 </div>
 <div class="endpoint" id="get-api-access">
 <h3><span class="method get">GET</span> <code>/api/access</code></h3>
-<p><b>Domaines sous lesquels la clé accepte de répondre</b></p>
+<p><b>Domaines sous lesquels la clé accepte de répondre, et si elle demande un mot de passe</b></p>
 <p>En plus de son adresse IP et de <code>open-firenet.local</code>, voir « Qui peut l'appeler » plus haut.</p>
 <h4>Réponse 200 <small>Les domaines ajoutés</small></h4>
 <p>Champs : voir <a href="#schema-access">Access</a>.</p>
 </div>
 <div class="endpoint" id="post-api-access">
 <h3><span class="method post">POST</span> <code>/api/access</code></h3>
-<p><b>Choisir les domaines ajoutés</b></p>
+<p><b>Choisir les domaines ajoutés, ou changer le mot de passe</b></p>
+<p>Un champ omis garde sa valeur.</p>
 <h4>Corps de la requête <small>application/json</small></h4>
-<div class="table-wrap">
-<table class="fields">
-  <tr><th>Champ</th><th>Type</th><th>Description</th></tr>
-  <tr><td><code>extra_hosts</code></td><td>string</td><td>Un domaine par ligne (les virgules et les espaces les séparent aussi) ; un texte vide les retire tous. Une entrée doit contenir au moins un point (<code>example.org</code>, pas <code>org</code>), et couvre aussi les noms qui en dépendent. Au plus 8 entrées de 63 caractères ; les entrées qui ne respectent pas ces règles sont ignorées.</td></tr>
-</table>
-</div>
+<p>Champs : voir <a href="#schema-accesschange">AccessChange</a>.</p>
+<h4>Corps de la requête <small>application/x-www-form-urlencoded</small></h4>
+<p>Champs : voir <a href="#schema-accesschange">AccessChange</a>.</p>
 <h4>Réponse 200 <small>Les domaines tels qu'enregistrés</small></h4>
 <p>Champs : voir <a href="#schema-access">Access</a>.</p>
+<h4>Réponse 400 <small><code>password_too_long</code> : plus de 64 caractères</small></h4>
+<h4>Réponse 403 <small><code>update_password_required</code> : un mot de passe de mise à jour est défini et <code>current_password</code> manque ou est faux</small></h4>
+<h4>Réponse 429 <small><code>too_many_attempts</code> : 5 mauvais mots de passe de mise à jour de suite depuis cette adresse ; <code>Retry-After</code> donne l'attente en secondes</small></h4>
 </div>
 <div class="endpoint" id="get-api-display">
 <h3><span class="method get">GET</span> <code>/api/display</code></h3>
@@ -470,6 +506,14 @@
 </div>
 <h2 id="schemas">Objets</h2>
 <p>Les objets échangés avec la clé, cités plus haut.</p>
+<h3 id="schema-extensions">Extensions</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Champ</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>i2c</code></td><td>objet</td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>liste de objet</td><td></td></tr>
+</table>
+</div>
 <h3 id="schema-display">Display</h3>
 <div class="table-wrap">
 <table class="fields">
@@ -515,6 +559,18 @@
   <tr><td><code>extra_hosts</code></td><td>liste de string</td><td>Domaines ajoutés par le propriétaire</td></tr>
   <tr><td><code>max_extra_hosts</code></td><td>integer</td><td></td></tr>
   <tr><td><code>host</code></td><td>string</td><td>Nom auquel cette requête était adressée</td></tr>
+  <tr><td><code>password_set</code></td><td>boolean</td><td>La page et l'API demandent un mot de passe (firmware 6.0)</td></tr>
+  <tr><td><code>update_password_set</code></td><td>boolean</td><td>Les mises à jour sans fil demandent un mot de passe. Tant que la page n'en a pas, un nouveau mot de passe doit être accompagné de <code>current_password</code></td></tr>
+  <tr><td><code>restart</code></td><td>boolean</td><td>Présent et vrai quand la clé redémarre après cette réponse : le mot de passe a été supprimé alors que les mises à jour sans fil l'utilisaient, et elles le gardent jusqu'à un redémarrage</td></tr>
+</table>
+</div>
+<h3 id="schema-accesschange">AccessChange</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Champ</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>extra_hosts</code></td><td>string</td><td>Un domaine par ligne (les virgules et les espaces les séparent aussi) ; un texte vide les retire tous. Une entrée doit contenir au moins un point (<code>example.org</code>, pas <code>org</code>), et couvre aussi les noms qui en dépendent. Au plus 8 entrées de 63 caractères ; les entrées qui ne respectent pas ces règles sont ignorées.</td></tr>
+  <tr><td><code>password</code></td><td>string</td><td>Nouveau mot de passe de la page, de l'API et des mises à jour sans fil ; un texte vide le supprime. Envoyez-le en champ de formulaire quand il contient des guillemets ou des barres obliques inverses.</td></tr>
+  <tr><td><code>current_password</code></td><td>string</td><td>Le mot de passe de mise à jour actuel, nécessaire avec <code>password</code> tant qu'un mot de passe de mise à jour est défini (avec l'installeur) et que la page n'en a pas</td></tr>
 </table>
 </div>
 <h3 id="schema-health">Health</h3>
@@ -551,6 +607,7 @@
   <tr><td><code>stove</code> <span class="req">obligatoire</span></td><td><a href="#schema-stove">Stove</a></td><td></td></tr>
   <tr><td><code>sensors</code> <span class="req">obligatoire</span></td><td><a href="#schema-sensors">Sensors</a></td><td></td></tr>
   <tr><td><code>controls</code> <span class="req">obligatoire</span></td><td><a href="#schema-controlsstate">ControlsState</a></td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>objet, tout nom → objet</td><td>Extensions enregistrées, indexées par id. Les valeurs du HC-SR04 sont distance_cm, fill_percent et low_level sous hcsr04.values.</td></tr>
   <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>OFF</code></td><td>Mode Wi-Fi : AP pendant la configuration, STA sur le Wi-Fi de la maison, OFF en mode Ethernet sans le point d'accès de secours</td></tr>
   <tr><td><code>network_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>ETH</code> | <code>OFF</code></td><td>Interface réseau active ; l'Ethernet passe avant le point d'accès de secours</td></tr>
   <tr><td><code>ethernet_enabled</code></td><td>boolean</td><td>Fonctionne en mode Ethernet, y compris pendant que le point d'accès de secours est ouvert</td></tr>
@@ -600,7 +657,8 @@
   <tr><td><code>psram_size</code></td><td>integer</td><td>Taille totale de la PSRAM en octets (0 si absente ou désactivée)</td></tr>
   <tr><td><code>free_psram</code></td><td>integer</td><td>Mémoire PSRAM libre en octets (0 si absente ou désactivée)</td></tr>
   <tr><td><code>ota_slot_bytes</code></td><td>integer</td><td>Taille en octets de l'emplacement où s'écrit une mise à jour sans fil. Un firmware plus gros doit être installé par USB</td></tr>
-  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>Un mot de passe est demandé pour les mises à jour sans fil. Il se définit ou se retire par USB avec l'installeur, jamais par le réseau</td></tr>
+  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>Un mot de passe est demandé pour les mises à jour sans fil. Il se définit ou se retire par USB avec l'installeur, ou (firmware 6.0) avec le mot de passe de la page</td></tr>
+  <tr><td><code>web_password_set</code></td><td>boolean</td><td>La page et l'API demandent un mot de passe (firmware 6.0), le même que pour les mises à jour sans fil</td></tr>
   <tr><td><code>connected</code></td><td>boolean</td><td>Identique à <code>version_ack</code></td></tr>
 </table>
 </div>
@@ -808,6 +866,7 @@
   <tr><td><code>build_date</code></td><td>string</td><td></td></tr>
   <tr><td><code>build_time</code></td><td>string</td><td></td></tr>
   <tr><td><code>target</code></td><td>string</td><td></td></tr>
+  <tr><td><code>auth</code></td><td>boolean</td><td>La page et l'API demandent un mot de passe (firmware 6.0). Cette réponse elle-même ne le demande jamais</td></tr>
 </table>
 </div>
 <h3 id="schema-updatestatus">UpdateStatus</h3>

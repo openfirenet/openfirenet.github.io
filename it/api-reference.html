@@ -73,6 +73,7 @@
           <a href="../it/compatibility.html">Compatibilità stufe</a>
           <a href="../it/hardware.html">Hardware</a>
           <a href="../it/screen.html">Schermo del bridge</a>
+          <a href="../it/pellet-level.html">Sensore di livello pellet</a>
         </div>
       </details>
       <details class="nav-group active">
@@ -99,11 +100,12 @@
 </header>
 <main>
 <h1>Riferimento API</h1>
-<p class="lead">Tutti gli endpoint del bridge, con relativi campi, tipi, unità e intervalli. Generato dalla <a href="../openapi.yaml">descrizione OpenAPI</a> del firmware 5.4.0.</p>
+<p class="lead">Tutti gli endpoint del bridge, con relativi campi, tipi, unità e intervalli. Generato dalla <a href="../openapi.yaml">descrizione OpenAPI</a> del firmware 6.0.0.</p>
 <p>API REST locale del bridge Open Firenet, l'ESP32-S3 che sostituisce la chiavetta RIKA Firenet. È resa disponibile sulla vostra rete all'indirizzo <code>http://open-firenet.local</code> (o all'indirizzo IP del bridge), senza chiavi API né account.</p>
 <p>Le unità sono naturali: temperature in °C, potenza in percentuale, nomi delle modalità leggibili.</p>
 <p><b>Nomi dei campi.</b> Vengono descritti qui solo i nomi raccomandati, quelli impiegati dall'integrazione Home Assistant e da MQTT. Per ragioni storiche il bridge accetta anche vecchi alias nei comandi (ad esempio <code>tempRoomTarget</code> per <code>target_temperature</code>, o la forma testo <code>onOff=1; heatingPower=70;</code>), e <code>GET /api/controls</code> restituisce le impostazioni anche con le denominazioni e unità originali della stufa (<code>onOff</code>, <code>tempRoomTarget</code> in decimi di grado...). I nuovi sviluppi non dovrebbero farvi affidamento.</p>
 <p><b>Autorizzazioni di accesso.</b> Programmi della rete locale (Home Assistant, script, <code>curl</code>) e la stessa interfaccia web del bridge. Le pagine web aperte in un browser da altri domini non possono effettuare chiamate: il bridge non invia permessi cross-origin e risponde 403 a richieste che indicano un'altra pagina come origine, o indirizzate a nomi diversi dal suo IP, privi di punto, con suffisso <code>.local</code> o domini aggiunti nella scheda Bridge, sezione Accesso alla pagina (<code>/api/access</code>). La risposta 403 è in JSON: <code>refused</code> indica quale controllo è fallito (<code>host</code> o <code>origin</code>) e <code>ip</code> fornisce l'indirizzo funzionante.</p>
+<p><b>Password.</b> Facoltativa e spenta per impostazione predefinita (firmware 6.0). Quando il proprietario ne ha impostata una, la pagina e tutti i percorsi tranne <code>/api/version</code> la chiedono con l'autenticazione HTTP Digest (RFC 7616, MD5, <code>qop=auth</code>), nome utente <code>admin</code>: <code>curl --digest -u admin:PASSWORD http://open-firenet.local/api/state</code>, <code>requests.auth.HTTPDigestAuth</code> in Python, <code>aiohttp.DigestAuthMiddleware</code>. L'autenticazione Basic non è accettata: il bridge parla HTTP semplice, e Digest non invia mai la password stessa. Senza password la risposta è 401 con una richiesta <code>WWW-Authenticate</code>; un nonce vale 10 minuti, uno più vecchio riceve <code>stale=true</code>. <code>qop=auth</code> è obbligatorio, e ogni contatore di nonce (<code>nc</code>) è accettato una sola volta per nonce: una richiesta rinviata tale e quale riceve anch'essa <code>stale=true</code>, e i client riprovano allora da soli con un nuovo nonce. Dopo 5 password errate di fila da un indirizzo, quell'indirizzo riceve 429 con <code>Retry-After</code> per 30 secondi, poi il doppio a ogni nuova serie (al massimo 15 minuti). La password si imposta, si cambia o si rimuove con <code>POST /api/access</code>, oppure via USB con l'installer (comando seriale <code>SETWEBPASS:&lt;password&gt;</code>), che sostituisce anche una password dimenticata. È anche la password degli aggiornamenti wireless.</p>
 <p><b>Prima del collegamento con la stufa.</b> Finché la stufa non risponde, <code>version_ack</code> vale <code>false</code>, il modello e la versione del firmware della stufa sono <code>null</code>, e gli altri valori sono predefiniti e non rilevazioni reali.</p>
 <h2>Endpoint</h2>
 <div class="table-wrap">
@@ -116,14 +118,16 @@
   <tr><td><a href="#post-api-schedule"><span class="method post">POST</span> <code>/api/schedule</code></a></td><td>Modifica della programmazione settimanale</td></tr>
   <tr><td><a href="#get-api-ethernet"><span class="method get">GET</span> <code>/api/ethernet</code></a></td><td>Impostazione della scheda Ethernet</td></tr>
   <tr><td><a href="#post-api-ethernet"><span class="method post">POST</span> <code>/api/ethernet</code></a></td><td>Scegliere la scheda Ethernet, applicata dopo il riavvio</td></tr>
+  <tr><td><a href="#get-api-extensions"><span class="method get">GET</span> <code>/api/extensions</code></a></td><td>Estensioni modulari e configurazione del bus I2C condiviso</td></tr>
+  <tr><td><a href="#post-api-extensions"><span class="method post">POST</span> <code>/api/extensions</code></a></td><td>Configurare i pin I2C condivisi o un'estensione</td></tr>
   <tr><td><a href="#get-api-mqtt"><span class="method get">GET</span> <code>/api/mqtt</code></a></td><td>Impostazioni MQTT e stato della connessione</td></tr>
   <tr><td><a href="#post-api-mqtt"><span class="method post">POST</span> <code>/api/mqtt</code></a></td><td>Modifica delle impostazioni MQTT</td></tr>
   <tr><td><a href="#get-api-version"><span class="method get">GET</span> <code>/api/version</code></a></td><td>Versione del firmware del bridge</td></tr>
   <tr><td><a href="#get-api-scan"><span class="method get">GET</span> <code>/api/scan</code></a></td><td>Reti Wi-Fi rilevate dal bridge</td></tr>
   <tr><td><a href="#post-api-wifi"><span class="method post">POST</span> <code>/api/wifi</code></a></td><td>Imposta la rete Wi-Fi, quindi riavvia</td></tr>
   <tr><td><a href="#post-api-forget"><span class="method post">POST</span> <code>/api/forget</code></a></td><td>Cancella le impostazioni salvate e riavvia in modalità configurazione</td></tr>
-  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Domini con cui il bridge accetta di rispondere</td></tr>
-  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Imposta i domini aggiuntivi</td></tr>
+  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Domini con cui il bridge accetta di rispondere, e se chiede una password</td></tr>
+  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Impostare i domini aggiunti, o cambiare la password</td></tr>
   <tr><td><a href="#get-api-display"><span class="method get">GET</span> <code>/api/display</code></a></td><td>Schermate del piccolo display del bridge</td></tr>
   <tr><td><a href="#post-api-display"><span class="method post">POST</span> <code>/api/display</code></a></td><td>Seleziona la scheda con display e ordina le schermate</td></tr>
   <tr><td><a href="#get-api-wifi-power-saving"><span class="method get">GET</span> <code>/api/wifi_power_saving</code></a></td><td>Indica se il risparmio energetico Wi-Fi è abilitato</td></tr>
@@ -224,6 +228,37 @@
 <p>Campi: vedi <a href="#schema-ethernet">Ethernet</a>.</p>
 <h4>Risposta 400 <small>Scheda sconosciuta o mancante</small></h4>
 </div>
+<div class="endpoint" id="get-api-extensions">
+<h3><span class="method get">GET</span> <code>/api/extensions</code></h3>
+<p><b>Estensioni modulari e configurazione del bus I2C condiviso</b></p>
+<h4>Risposta 200 <small>Stato attuale del bus I2C, estensioni registrate, schema di configurazione e valori</small></h4>
+<p>Campi: vedi <a href="#schema-extensions">Extensions</a>.</p>
+</div>
+<div class="endpoint" id="post-api-extensions">
+<h3><span class="method post">POST</span> <code>/api/extensions</code></h3>
+<p><b>Configurare i pin I2C condivisi o un'estensione</b></p>
+<p>O i pin I2C (<code>sda</code> e <code>scl</code>; rifiutato finché un'estensione I2C è attiva; <code>-1</code> per entrambi li cancella), oppure un'estensione (<code>id</code>, <code>enabled</code> facoltativo, e qualsiasi delle sue impostazioni dichiarate, per chiave). Le impostazioni sono verificate secondo tipo e intervallo e unite a quelle attuali; una chiave sconosciuta o un valore errato viene rifiutato e nulla cambia. Corpo JSON o campi di modulo. Per l'HC-SR04 (<code>id: hcsr04</code>), la distanza a serbatoio pieno (<code>full_dist_cm</code>) deve essere di almeno 2 cm e strettamente inferiore alla distanza a serbatoio vuoto (<code>empty_dist_cm</code>). La soglia di livello basso (<code>alert_percent</code>) è un intero da 0 a 100.</p>
+<h4>Corpo della richiesta <small>application/json</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
+  <tr><td><code>sda</code></td><td>integer</td><td>GPIO SDA, -1 per cancellarlo</td></tr>
+  <tr><td><code>scl</code></td><td>integer</td><td>GPIO SCL, -1 per cancellarlo</td></tr>
+  <tr><td><code>id</code></td><td>string</td><td>Estensione da configurare</td></tr>
+  <tr><td><code>enabled</code></td><td>boolean</td><td></td></tr>
+  <tr><td><i>qualsiasi altro nome</i></td><td>string</td><td>Un'impostazione dichiarata dell'estensione, per chiave</td></tr>
+</table>
+</div>
+<h4>Risposta 200 <small>Stato delle estensioni aggiornato</small></h4>
+<p>Campi: vedi <a href="#schema-extensions">Extensions</a>.</p>
+<h4>Risposta 400 <small>Configurazione di pin o di estensione non valida</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
+  <tr><td><code>error</code></td><td>string</td><td></td></tr>
+</table>
+</div>
+</div>
 <div class="endpoint" id="get-api-mqtt">
 <h3><span class="method get">GET</span> <code>/api/mqtt</code></h3>
 <p><b>Impostazioni MQTT e stato della connessione</b></p>
@@ -297,23 +332,24 @@
 </div>
 <div class="endpoint" id="get-api-access">
 <h3><span class="method get">GET</span> <code>/api/access</code></h3>
-<p><b>Domini con cui il bridge accetta di rispondere</b></p>
+<p><b>Domini con cui il bridge accetta di rispondere, e se chiede una password</b></p>
 <p>Oltre al suo indirizzo IP e a <code>open-firenet.local</code>, vedi „Autorizzazioni di accesso“ sopra.</p>
 <h4>Risposta 200 <small>I domini aggiunti</small></h4>
 <p>Campi: vedi <a href="#schema-access">Access</a>.</p>
 </div>
 <div class="endpoint" id="post-api-access">
 <h3><span class="method post">POST</span> <code>/api/access</code></h3>
-<p><b>Imposta i domini aggiuntivi</b></p>
+<p><b>Impostare i domini aggiunti, o cambiare la password</b></p>
+<p>Un campo omesso mantiene il suo valore.</p>
 <h4>Corpo della richiesta <small>application/json</small></h4>
-<div class="table-wrap">
-<table class="fields">
-  <tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
-  <tr><td><code>extra_hosts</code></td><td>string</td><td>Un dominio per riga (virgole e spazi fungono anche da separatori); un testo vuoto rimuove tutte le voci. Ogni voce deve contenere almeno un punto (<code>example.org</code>, non <code>org</code>) e copre anche i relativi sottodomini. Massimo 8 voci da 63 caratteri; le voci non conformi vengono scartate.</td></tr>
-</table>
-</div>
+<p>Campi: vedi <a href="#schema-accesschange">AccessChange</a>.</p>
+<h4>Corpo della richiesta <small>application/x-www-form-urlencoded</small></h4>
+<p>Campi: vedi <a href="#schema-accesschange">AccessChange</a>.</p>
 <h4>Risposta 200 <small>I domini memorizzati</small></h4>
 <p>Campi: vedi <a href="#schema-access">Access</a>.</p>
+<h4>Risposta 400 <small><code>password_too_long</code>: più di 64 caratteri</small></h4>
+<h4>Risposta 403 <small><code>update_password_required</code>: è impostata una password di aggiornamento e <code>current_password</code> manca o è errata</small></h4>
+<h4>Risposta 429 <small><code>too_many_attempts</code>: 5 password di aggiornamento errate di fila da questo indirizzo; <code>Retry-After</code> indica l'attesa in secondi</small></h4>
 </div>
 <div class="endpoint" id="get-api-display">
 <h3><span class="method get">GET</span> <code>/api/display</code></h3>
@@ -470,6 +506,14 @@
 </div>
 <h2 id="schemas">Oggetti</h2>
 <p>Gli oggetti scambiati con il bridge, a cui si fa riferimento sopra.</p>
+<h3 id="schema-extensions">Extensions</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
+  <tr><td><code>i2c</code></td><td>oggetto</td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>elenco di oggetto</td><td></td></tr>
+</table>
+</div>
 <h3 id="schema-display">Display</h3>
 <div class="table-wrap">
 <table class="fields">
@@ -515,6 +559,18 @@
   <tr><td><code>extra_hosts</code></td><td>elenco di string</td><td>Domini aggiunti dall'utente</td></tr>
   <tr><td><code>max_extra_hosts</code></td><td>integer</td><td></td></tr>
   <tr><td><code>host</code></td><td>string</td><td>Nome a cui era indirizzata la richiesta</td></tr>
+  <tr><td><code>password_set</code></td><td>boolean</td><td>La pagina e l'API chiedono una password (firmware 6.0)</td></tr>
+  <tr><td><code>update_password_set</code></td><td>boolean</td><td>Gli aggiornamenti wireless chiedono una password. Finché la pagina non ne ha una, una nuova password deve essere accompagnata da <code>current_password</code></td></tr>
+  <tr><td><code>restart</code></td><td>boolean</td><td>Presente e true quando il bridge si riavvia dopo questa risposta: la password è stata rimossa mentre gli aggiornamenti wireless la usavano, e la mantengono fino a un riavvio</td></tr>
+</table>
+</div>
+<h3 id="schema-accesschange">AccessChange</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
+  <tr><td><code>extra_hosts</code></td><td>string</td><td>Un dominio per riga (virgole e spazi fungono anche da separatori); un testo vuoto rimuove tutte le voci. Ogni voce deve contenere almeno un punto (<code>example.org</code>, non <code>org</code>) e copre anche i relativi sottodomini. Massimo 8 voci da 63 caratteri; le voci non conformi vengono scartate.</td></tr>
+  <tr><td><code>password</code></td><td>string</td><td>Nuova password della pagina, dell'API e degli aggiornamenti wireless; un testo vuoto la rimuove. Inviatela come campo di modulo quando contiene virgolette o barre rovesciate.</td></tr>
+  <tr><td><code>current_password</code></td><td>string</td><td>La password di aggiornamento attuale, necessaria con <code>password</code> finché è impostata una password di aggiornamento (con l'installer) e la pagina non ne ha una</td></tr>
 </table>
 </div>
 <h3 id="schema-health">Health</h3>
@@ -551,6 +607,7 @@
   <tr><td><code>stove</code> <span class="req">obbligatorio</span></td><td><a href="#schema-stove">Stove</a></td><td></td></tr>
   <tr><td><code>sensors</code> <span class="req">obbligatorio</span></td><td><a href="#schema-sensors">Sensors</a></td><td></td></tr>
   <tr><td><code>controls</code> <span class="req">obbligatorio</span></td><td><a href="#schema-controlsstate">ControlsState</a></td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>oggetto, qualsiasi nome → oggetto</td><td>Estensioni registrate, indicizzate per id. I valori dell'HC-SR04 sono distance_cm, fill_percent e low_level sotto hcsr04.values.</td></tr>
   <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>OFF</code></td><td>Modalità Wi-Fi: AP durante la configurazione, STA sul Wi-Fi di casa, OFF in modalità Ethernet senza l'hotspot di emergenza</td></tr>
   <tr><td><code>network_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>ETH</code> | <code>OFF</code></td><td>Interfaccia di rete attiva; l'Ethernet ha la precedenza sull'hotspot di emergenza</td></tr>
   <tr><td><code>ethernet_enabled</code></td><td>boolean</td><td>In modalità Ethernet, anche mentre l'hotspot di emergenza è aperto</td></tr>
@@ -600,7 +657,8 @@
   <tr><td><code>psram_size</code></td><td>integer</td><td>Dimensione totale della PSRAM in byte (0 se assente o disabilitata)</td></tr>
   <tr><td><code>free_psram</code></td><td>integer</td><td>Memoria PSRAM libera in byte (0 se assente o disabilitata)</td></tr>
   <tr><td><code>ota_slot_bytes</code></td><td>integer</td><td>Dimensione in byte della partizione di destinazione dell'aggiornamento OTA. Un firmware più grande deve essere installato via USB</td></tr>
-  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>Una password viene richiesta per gli aggiornamenti OTA. Si imposta o rimuove via USB tramite l'installer, mai via rete</td></tr>
+  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>Per gli aggiornamenti wireless è chiesta una password. Si imposta o si rimuove via USB con l'installer, oppure (firmware 6.0) con la password della pagina</td></tr>
+  <tr><td><code>web_password_set</code></td><td>boolean</td><td>La pagina e l'API chiedono una password (firmware 6.0), la stessa degli aggiornamenti wireless</td></tr>
   <tr><td><code>connected</code></td><td>boolean</td><td>Uguale a <code>version_ack</code></td></tr>
 </table>
 </div>
@@ -808,6 +866,7 @@
   <tr><td><code>build_date</code></td><td>string</td><td></td></tr>
   <tr><td><code>build_time</code></td><td>string</td><td></td></tr>
   <tr><td><code>target</code></td><td>string</td><td></td></tr>
+  <tr><td><code>auth</code></td><td>boolean</td><td>La pagina e l'API chiedono una password (firmware 6.0). Questa risposta di per sé non la chiede mai</td></tr>
 </table>
 </div>
 <h3 id="schema-updatestatus">UpdateStatus</h3>

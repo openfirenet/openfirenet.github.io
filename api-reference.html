@@ -73,6 +73,7 @@
           <a href="compatibility.html">Stove compatibility</a>
           <a href="hardware.html">Hardware</a>
           <a href="screen.html">Stick screen</a>
+          <a href="pellet-level.html">Pellet level sensor</a>
         </div>
       </details>
       <details class="nav-group active">
@@ -99,11 +100,12 @@
 </header>
 <main>
 <h1>API reference</h1>
-<p class="lead">Every endpoint of the bridge, with its fields, types, units and ranges. Generated from the <a href="openapi.yaml">OpenAPI description</a> of firmware 5.4.0.</p>
+<p class="lead">Every endpoint of the bridge, with its fields, types, units and ranges. Generated from the <a href="openapi.yaml">OpenAPI description</a> of firmware 6.0.0.</p>
 <p>Local REST API of the Open Firenet bridge, the ESP32-S3 that replaces the RIKA Firenet stick. It is served on your network at <code>http://open-firenet.local</code> (or the bridge's IP address), without key or account.</p>
 <p>Units are natural ones: temperatures in °C, power in percent, readable mode names.</p>
 <p><b>Field names.</b> Only the recommended names are described here, the ones used by the Home Assistant integration and by MQTT. For historical reasons the bridge also accepts older aliases in commands (for example <code>tempRoomTarget</code> for <code>target_temperature</code>, or the plain-text form <code>onOff=1; heatingPower=70;</code>), and <code>GET /api/controls</code> also returns the settings under the stove's own names and units (<code>onOff</code>, <code>tempRoomTarget</code> in tenths of a degree...). New code should not rely on them.</p>
 <p><b>Who can call it.</b> Programs on your network (Home Assistant, scripts, <code>curl</code>) and the bridge's own web page. A page of another website opened in a browser cannot: the bridge sends no cross-origin permission and answers 403 to a request that names another page as its origin, or that was addressed to a name other than its IP address, a name without a dot, a <code>.local</code> name, or a domain you added in the Bridge tab, section Access (<code>/api/access</code>). The 403 is JSON: <code>refused</code> tells which check refused (<code>host</code> or <code>origin</code>) and <code>ip</code> gives the address that always works.</p>
+<p><b>Password.</b> Optional and off by default (firmware 6.0). When the owner has set one, the page and every path except <code>/api/version</code> ask for it with HTTP Digest authentication (RFC 7616, MD5, <code>qop=auth</code>), user name <code>admin</code>: <code>curl --digest -u admin:PASSWORD http://open-firenet.local/api/state</code>, <code>requests.auth.HTTPDigestAuth</code> in Python, <code>aiohttp.DigestAuthMiddleware</code>. Basic authentication is not accepted: the bridge speaks plain HTTP, and Digest never sends the password itself. Without it the answer is 401 with a <code>WWW-Authenticate</code> challenge; a nonce is good for 10 minutes, an older one gets <code>stale=true</code>. <code>qop=auth</code> is required, and each nonce count (<code>nc</code>) is accepted once per nonce: a request sent again as it was gets <code>stale=true</code> too, and clients then retry with a new nonce by themselves. After 5 wrong passwords in a row from one address, that address gets 429 with <code>Retry-After</code> for 30 seconds, then twice as long at each new series (at most 15 minutes). The password is set, changed or removed with <code>POST /api/access</code>, or over USB with the installer (serial command <code>SETWEBPASS:&lt;password&gt;</code>), which also replaces a forgotten one. It is also the password of wireless updates.</p>
 <p><b>Before the stove is linked.</b> Until the stove has answered, <code>version_ack</code> is <code>false</code>, the stove model and firmware version are <code>null</code>, and the other values are defaults, not measurements.</p>
 <h2>Endpoints</h2>
 <div class="table-wrap">
@@ -116,14 +118,16 @@
   <tr><td><a href="#post-api-schedule"><span class="method post">POST</span> <code>/api/schedule</code></a></td><td>Change the weekly heating schedule</td></tr>
   <tr><td><a href="#get-api-ethernet"><span class="method get">GET</span> <code>/api/ethernet</code></a></td><td>Ethernet board setting</td></tr>
   <tr><td><a href="#post-api-ethernet"><span class="method post">POST</span> <code>/api/ethernet</code></a></td><td>Choose the Ethernet board, applied after restart</td></tr>
+  <tr><td><a href="#get-api-extensions"><span class="method get">GET</span> <code>/api/extensions</code></a></td><td>Modular extensions and shared I2C bus configuration</td></tr>
+  <tr><td><a href="#post-api-extensions"><span class="method post">POST</span> <code>/api/extensions</code></a></td><td>Configure shared I2C pins or an extension</td></tr>
   <tr><td><a href="#get-api-mqtt"><span class="method get">GET</span> <code>/api/mqtt</code></a></td><td>MQTT settings and connection status</td></tr>
   <tr><td><a href="#post-api-mqtt"><span class="method post">POST</span> <code>/api/mqtt</code></a></td><td>Change the MQTT settings</td></tr>
   <tr><td><a href="#get-api-version"><span class="method get">GET</span> <code>/api/version</code></a></td><td>Firmware version of the bridge</td></tr>
   <tr><td><a href="#get-api-scan"><span class="method get">GET</span> <code>/api/scan</code></a></td><td>Wi-Fi networks seen by the bridge</td></tr>
   <tr><td><a href="#post-api-wifi"><span class="method post">POST</span> <code>/api/wifi</code></a></td><td>Set the Wi-Fi network, then restart</td></tr>
   <tr><td><a href="#post-api-forget"><span class="method post">POST</span> <code>/api/forget</code></a></td><td>Erase the saved settings, then restart in setup mode</td></tr>
-  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Domains under which the bridge accepts to answer</td></tr>
-  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Set the added domains</td></tr>
+  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Domains under which the bridge accepts to answer, and whether it asks for a password</td></tr>
+  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Set the added domains, or change the password</td></tr>
   <tr><td><a href="#get-api-display"><span class="method get">GET</span> <code>/api/display</code></a></td><td>Screens of the bridge's small display</td></tr>
   <tr><td><a href="#post-api-display"><span class="method post">POST</span> <code>/api/display</code></a></td><td>Choose the board of the display, and order its screens</td></tr>
   <tr><td><a href="#get-api-wifi-power-saving"><span class="method get">GET</span> <code>/api/wifi_power_saving</code></a></td><td>Whether Wi-Fi power saving is on</td></tr>
@@ -224,6 +228,37 @@
 <p>Fields: see <a href="#schema-ethernet">Ethernet</a>.</p>
 <h4>Answer 400 <small>Unknown or missing board</small></h4>
 </div>
+<div class="endpoint" id="get-api-extensions">
+<h3><span class="method get">GET</span> <code>/api/extensions</code></h3>
+<p><b>Modular extensions and shared I2C bus configuration</b></p>
+<h4>Answer 200 <small>Current I2C bus status, registered extensions, configuration schema and values</small></h4>
+<p>Fields: see <a href="#schema-extensions">Extensions</a>.</p>
+</div>
+<div class="endpoint" id="post-api-extensions">
+<h3><span class="method post">POST</span> <code>/api/extensions</code></h3>
+<p><b>Configure shared I2C pins or an extension</b></p>
+<p>Either the I2C pins (<code>sda</code> and <code>scl</code>; refused while an I2C extension is enabled; <code>-1</code> for both clears them), or one extension (<code>id</code>, optional <code>enabled</code>, and any of its declared settings by key). Settings are checked against their type and range and merged into the current ones; an unknown key or a bad value is refused and nothing changes. JSON body or form fields. For the HC-SR04 (<code>id: hcsr04</code>), the full distance (<code>full_dist_cm</code>) must be at least 2 cm and strictly less than the empty distance (<code>empty_dist_cm</code>). The low-level threshold (<code>alert_percent</code>) is an integer from 0 to 100.</p>
+<h4>Request body <small>application/json</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>sda</code></td><td>integer</td><td>SDA GPIO, -1 to clear</td></tr>
+  <tr><td><code>scl</code></td><td>integer</td><td>SCL GPIO, -1 to clear</td></tr>
+  <tr><td><code>id</code></td><td>string</td><td>Extension to configure</td></tr>
+  <tr><td><code>enabled</code></td><td>boolean</td><td></td></tr>
+  <tr><td><i>any other name</i></td><td>string</td><td>A declared setting of the extension, by key</td></tr>
+</table>
+</div>
+<h4>Answer 200 <small>Updated extensions state</small></h4>
+<p>Fields: see <a href="#schema-extensions">Extensions</a>.</p>
+<h4>Answer 400 <small>Invalid pin or extension configuration</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>error</code></td><td>string</td><td></td></tr>
+</table>
+</div>
+</div>
 <div class="endpoint" id="get-api-mqtt">
 <h3><span class="method get">GET</span> <code>/api/mqtt</code></h3>
 <p><b>MQTT settings and connection status</b></p>
@@ -297,23 +332,24 @@
 </div>
 <div class="endpoint" id="get-api-access">
 <h3><span class="method get">GET</span> <code>/api/access</code></h3>
-<p><b>Domains under which the bridge accepts to answer</b></p>
+<p><b>Domains under which the bridge accepts to answer, and whether it asks for a password</b></p>
 <p>Besides its IP address and <code>open-firenet.local</code>, see "Who can call it" above.</p>
 <h4>Answer 200 <small>The added domains</small></h4>
 <p>Fields: see <a href="#schema-access">Access</a>.</p>
 </div>
 <div class="endpoint" id="post-api-access">
 <h3><span class="method post">POST</span> <code>/api/access</code></h3>
-<p><b>Set the added domains</b></p>
+<p><b>Set the added domains, or change the password</b></p>
+<p>A field left out keeps its value.</p>
 <h4>Request body <small>application/json</small></h4>
-<div class="table-wrap">
-<table class="fields">
-  <tr><th>Field</th><th>Type</th><th>Description</th></tr>
-  <tr><td><code>extra_hosts</code></td><td>string</td><td>One domain per line (commas and spaces also separate them); an empty text removes them all. An entry needs at least one dot inside (<code>example.org</code>, not <code>org</code>), and also covers the names under it. At most 8 entries of 63 characters; entries that do not fit these rules are dropped.</td></tr>
-</table>
-</div>
+<p>Fields: see <a href="#schema-accesschange">AccessChange</a>.</p>
+<h4>Request body <small>application/x-www-form-urlencoded</small></h4>
+<p>Fields: see <a href="#schema-accesschange">AccessChange</a>.</p>
 <h4>Answer 200 <small>The domains as saved</small></h4>
 <p>Fields: see <a href="#schema-access">Access</a>.</p>
+<h4>Answer 400 <small><code>password_too_long</code>: more than 64 characters</small></h4>
+<h4>Answer 403 <small><code>update_password_required</code>: an update password is set and <code>current_password</code> is missing or wrong</small></h4>
+<h4>Answer 429 <small><code>too_many_attempts</code>: 5 wrong update passwords in a row from this address; <code>Retry-After</code> gives the wait in seconds</small></h4>
 </div>
 <div class="endpoint" id="get-api-display">
 <h3><span class="method get">GET</span> <code>/api/display</code></h3>
@@ -470,6 +506,14 @@
 </div>
 <h2 id="schemas">Objects</h2>
 <p>The objects exchanged with the bridge, referred to above.</p>
+<h3 id="schema-extensions">Extensions</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>i2c</code></td><td>object</td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>list of object</td><td></td></tr>
+</table>
+</div>
 <h3 id="schema-display">Display</h3>
 <div class="table-wrap">
 <table class="fields">
@@ -515,6 +559,18 @@
   <tr><td><code>extra_hosts</code></td><td>list of string</td><td>Domains added by the owner</td></tr>
   <tr><td><code>max_extra_hosts</code></td><td>integer</td><td></td></tr>
   <tr><td><code>host</code></td><td>string</td><td>Name this request was addressed to</td></tr>
+  <tr><td><code>password_set</code></td><td>boolean</td><td>The page and the API ask for a password (firmware 6.0)</td></tr>
+  <tr><td><code>update_password_set</code></td><td>boolean</td><td>Wireless updates ask for a password. While the page has none, a new password must come with <code>current_password</code></td></tr>
+  <tr><td><code>restart</code></td><td>boolean</td><td>Present and true when the bridge restarts after this answer: the password was removed while wireless updates used it, and they keep it until a restart</td></tr>
+</table>
+</div>
+<h3 id="schema-accesschange">AccessChange</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>extra_hosts</code></td><td>string</td><td>One domain per line (commas and spaces also separate them); an empty text removes them all. An entry needs at least one dot inside (<code>example.org</code>, not <code>org</code>), and also covers the names under it. At most 8 entries of 63 characters; entries that do not fit these rules are dropped.</td></tr>
+  <tr><td><code>password</code></td><td>string</td><td>New password of the page, the API and wireless updates; an empty text removes it. Send it form-encoded when it holds quotes or backslashes.</td></tr>
+  <tr><td><code>current_password</code></td><td>string</td><td>The current update password, needed with <code>password</code> while an update password is set (with the installer) and the page has none</td></tr>
 </table>
 </div>
 <h3 id="schema-health">Health</h3>
@@ -551,6 +607,7 @@
   <tr><td><code>stove</code> <span class="req">required</span></td><td><a href="#schema-stove">Stove</a></td><td></td></tr>
   <tr><td><code>sensors</code> <span class="req">required</span></td><td><a href="#schema-sensors">Sensors</a></td><td></td></tr>
   <tr><td><code>controls</code> <span class="req">required</span></td><td><a href="#schema-controlsstate">ControlsState</a></td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>object, any name → object</td><td>Registered extensions keyed by id. HC-SR04 values are distance_cm, fill_percent and low_level under hcsr04.values.</td></tr>
   <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>OFF</code></td><td>Wi-Fi mode: AP during setup, STA on the home Wi-Fi, OFF in Ethernet mode without the recovery hotspot</td></tr>
   <tr><td><code>network_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>ETH</code> | <code>OFF</code></td><td>Active network interface; Ethernet takes priority over the recovery hotspot</td></tr>
   <tr><td><code>ethernet_enabled</code></td><td>boolean</td><td>Running in Ethernet mode, including while the recovery hotspot is open</td></tr>
@@ -600,7 +657,8 @@
   <tr><td><code>psram_size</code></td><td>integer</td><td>Total PSRAM size in bytes (0 when absent or disabled)</td></tr>
   <tr><td><code>free_psram</code></td><td>integer</td><td>Free PSRAM memory in bytes (0 when absent or disabled)</td></tr>
   <tr><td><code>ota_slot_bytes</code></td><td>integer</td><td>Size in bytes of the slot a wireless update is written to. A firmware larger than this must be installed over USB</td></tr>
-  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>A password is asked for wireless updates. It is set or removed over USB with the installer, never over the network</td></tr>
+  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>A password is asked for wireless updates. It is set or removed over USB with the installer, or (firmware 6.0) with the page's password</td></tr>
+  <tr><td><code>web_password_set</code></td><td>boolean</td><td>The page and the API ask for a password (firmware 6.0), the same as for wireless updates</td></tr>
   <tr><td><code>connected</code></td><td>boolean</td><td>Same as <code>version_ack</code></td></tr>
 </table>
 </div>
@@ -808,6 +866,7 @@
   <tr><td><code>build_date</code></td><td>string</td><td></td></tr>
   <tr><td><code>build_time</code></td><td>string</td><td></td></tr>
   <tr><td><code>target</code></td><td>string</td><td></td></tr>
+  <tr><td><code>auth</code></td><td>boolean</td><td>The page and the API ask for a password (firmware 6.0). This answer itself never does</td></tr>
 </table>
 </div>
 <h3 id="schema-updatestatus">UpdateStatus</h3>

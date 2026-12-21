@@ -73,6 +73,7 @@
           <a href="../de/compatibility.html">Ofen-Kompatibilität</a>
           <a href="../de/hardware.html">Hardware</a>
           <a href="../de/screen.html">Display des Sticks</a>
+          <a href="../de/pellet-level.html">Pellet-Füllstandssensor</a>
         </div>
       </details>
       <details class="nav-group active">
@@ -99,11 +100,12 @@
 </header>
 <main>
 <h1>API-Referenz</h1>
-<p class="lead">Alle Endpunkte des Sticks, mit Feldern, Typen, Einheiten und Wertebereichen. Erstellt aus der <a href="../openapi.yaml">OpenAPI-Beschreibung</a> der Firmware 5.4.0.</p>
+<p class="lead">Alle Endpunkte des Sticks, mit Feldern, Typen, Einheiten und Wertebereichen. Erstellt aus der <a href="../openapi.yaml">OpenAPI-Beschreibung</a> der Firmware 6.0.0.</p>
 <p>Lokale REST-API der Open-Firenet-Bridge, dem ESP32-S3, der den RIKA Firenet Stick ersetzt. Sie wird in Ihrem Netzwerk unter <code>http://open-firenet.local</code> (oder der IP-Adresse des Sticks) bereitgestellt, ohne API-Schlüssel oder Benutzerkonto.</p>
 <p>Die Einheiten sind natürlich: Temperaturen in °C, Leistung in Prozent, lesbare Betriebsart-Namen.</p>
 <p><b>Feldnamen.</b> Hier werden nur die empfohlenen Namen beschrieben, wie sie von der Home-Assistant-Integration und von MQTT verwendet werden. Aus historischen Gründen akzeptiert der Stick in Steuerbefehlen auch ältere Aliase (z. B. <code>tempRoomTarget</code> für <code>target_temperature</code> oder die Textform <code>onOff=1; heatingPower=70;</code>), und <code>GET /api/controls</code> gibt die Werte auch unter den originalen Ofenbezeichnungen und -einheiten zurück (<code>onOff</code>, <code>tempRoomTarget</code> in Zehntelgrad...). Neuer Code sollte sich nicht darauf stützen.</p>
 <p><b>Zugriffsberechtigung.</b> Programme in Ihrem Netzwerk (Home Assistant, Skripte, <code>curl</code>) und die Webseite des Sticks selbst. Eine im Browser geöffnete Seite einer fremden Domain kann dies nicht: Der Stick sendet keine Cross-Origin-Freigabe und antwortet mit 403 auf Anfragen, die eine andere Seite als Origin angeben oder an einen anderen Namen als seine IP-Adresse, einen Namen ohne Punkt, einen <code>.local</code>-Namen oder eine im Reiter Stick im Abschnitt Seitenzugriff (<code>/api/access</code>) hinzugefügte Domain gerichtet sind. Die 403-Antwort ist JSON: <code>refused</code> nennt die abgelehnte Prüfung (<code>host</code> oder <code>origin</code>) und <code>ip</code> nennt die funktionierende IP-Adresse.</p>
+<p><b>Passwort.</b> Optional und standardmäßig aus (Firmware 6.0). Hat der Besitzer eines festgelegt, verlangen die Seite und alle Pfade außer <code>/api/version</code> es mit HTTP-Digest-Authentifizierung (RFC 7616, MD5, <code>qop=auth</code>), Benutzername <code>admin</code>: <code>curl --digest -u admin:PASSWORT http://open-firenet.local/api/state</code>, <code>requests.auth.HTTPDigestAuth</code> in Python, <code>aiohttp.DigestAuthMiddleware</code>. Basic-Authentifizierung wird nicht angenommen: der Stick spricht reines HTTP, und Digest sendet nie das Passwort selbst. Ohne Passwort lautet die Antwort 401 mit einer <code>WWW-Authenticate</code>-Aufforderung; eine Nonce gilt 10 Minuten, eine ältere erhält <code>stale=true</code>. <code>qop=auth</code> ist Pflicht, und jeder Nonce-Zähler (<code>nc</code>) wird je Nonce nur einmal angenommen: eine unverändert erneut gesendete Anfrage erhält ebenfalls <code>stale=true</code>, und die Clients versuchen es dann von selbst mit einer neuen Nonce. Nach 5 falschen Passwörtern hintereinander von einer Adresse erhält diese Adresse 30 Sekunden lang 429 mit <code>Retry-After</code>, danach bei jeder neuen Serie doppelt so lange (höchstens 15 Minuten). Das Passwort wird mit <code>POST /api/access</code> festgelegt, geändert oder entfernt, oder über USB mit dem Installer (serieller Befehl <code>SETWEBPASS:&lt;password&gt;</code>), der auch ein vergessenes ersetzt. Es ist auch das Passwort der drahtlosen Updates.</p>
 <p><b>Vor dem Verbindungsaufbau.</b> Solange der Ofen noch nicht geantwortet hat, ist <code>version_ack</code> gleich <code>false</code>, Ofenmodell und Firmware-Version sind <code>null</code>, und die übrigen Werte sind Standardwerte, keine Messungen.</p>
 <h2>Endpunkte</h2>
 <div class="table-wrap">
@@ -116,14 +118,16 @@
   <tr><td><a href="#post-api-schedule"><span class="method post">POST</span> <code>/api/schedule</code></a></td><td>Wöchentlichen Heizplan ändern</td></tr>
   <tr><td><a href="#get-api-ethernet"><span class="method get">GET</span> <code>/api/ethernet</code></a></td><td>Einstellung der Ethernet-Platine</td></tr>
   <tr><td><a href="#post-api-ethernet"><span class="method post">POST</span> <code>/api/ethernet</code></a></td><td>Ethernet-Platine wählen, wirksam nach dem Neustart</td></tr>
+  <tr><td><a href="#get-api-extensions"><span class="method get">GET</span> <code>/api/extensions</code></a></td><td>Modulare Erweiterungen und Konfiguration des gemeinsamen I2C-Busses</td></tr>
+  <tr><td><a href="#post-api-extensions"><span class="method post">POST</span> <code>/api/extensions</code></a></td><td>Gemeinsame I2C-Pins oder eine Erweiterung konfigurieren</td></tr>
   <tr><td><a href="#get-api-mqtt"><span class="method get">GET</span> <code>/api/mqtt</code></a></td><td>MQTT-Einstellungen und Verbindungsstatus</td></tr>
   <tr><td><a href="#post-api-mqtt"><span class="method post">POST</span> <code>/api/mqtt</code></a></td><td>MQTT-Einstellungen ändern</td></tr>
   <tr><td><a href="#get-api-version"><span class="method get">GET</span> <code>/api/version</code></a></td><td>Firmware-Version des Sticks</td></tr>
   <tr><td><a href="#get-api-scan"><span class="method get">GET</span> <code>/api/scan</code></a></td><td>Vom Stick erkannte WLAN-Netzwerke</td></tr>
   <tr><td><a href="#post-api-wifi"><span class="method post">POST</span> <code>/api/wifi</code></a></td><td>WLAN-Netzwerk einstellen, dann neu starten</td></tr>
   <tr><td><a href="#post-api-forget"><span class="method post">POST</span> <code>/api/forget</code></a></td><td>Gespeicherte Einstellungen löschen und im Setup-Modus neu starten</td></tr>
-  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Domains, unter denen der Stick Antworten akzeptiert</td></tr>
-  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Zusätzliche Domains festlegen</td></tr>
+  <tr><td><a href="#get-api-access"><span class="method get">GET</span> <code>/api/access</code></a></td><td>Domänen, unter denen der Stick antwortet, und ob er ein Passwort verlangt</td></tr>
+  <tr><td><a href="#post-api-access"><span class="method post">POST</span> <code>/api/access</code></a></td><td>Die hinzugefügten Domänen festlegen oder das Passwort ändern</td></tr>
   <tr><td><a href="#get-api-display"><span class="method get">GET</span> <code>/api/display</code></a></td><td>Seiten des integrierten Mini-Displays</td></tr>
   <tr><td><a href="#post-api-display"><span class="method post">POST</span> <code>/api/display</code></a></td><td>Display-Board auswählen und Ansichten anordnen</td></tr>
   <tr><td><a href="#get-api-wifi-power-saving"><span class="method get">GET</span> <code>/api/wifi_power_saving</code></a></td><td>Ob der WLAN-Energiesparmodus aktiv ist</td></tr>
@@ -224,6 +228,37 @@
 <p>Felder: siehe <a href="#schema-ethernet">Ethernet</a>.</p>
 <h4>Antwort 400 <small>Unbekannte oder fehlende Platine</small></h4>
 </div>
+<div class="endpoint" id="get-api-extensions">
+<h3><span class="method get">GET</span> <code>/api/extensions</code></h3>
+<p><b>Modulare Erweiterungen und Konfiguration des gemeinsamen I2C-Busses</b></p>
+<h4>Antwort 200 <small>Aktueller Zustand des I2C-Busses, registrierte Erweiterungen, Konfigurationsschema und Werte</small></h4>
+<p>Felder: siehe <a href="#schema-extensions">Extensions</a>.</p>
+</div>
+<div class="endpoint" id="post-api-extensions">
+<h3><span class="method post">POST</span> <code>/api/extensions</code></h3>
+<p><b>Gemeinsame I2C-Pins oder eine Erweiterung konfigurieren</b></p>
+<p>Entweder die I2C-Pins (<code>sda</code> und <code>scl</code>; abgelehnt, solange eine I2C-Erweiterung aktiviert ist; <code>-1</code> für beide löscht sie) oder eine Erweiterung (<code>id</code>, optional <code>enabled</code>, und beliebige ihrer deklarierten Einstellungen nach Schlüssel). Die Einstellungen werden nach Typ und Bereich geprüft und mit den aktuellen zusammengeführt; ein unbekannter Schlüssel oder ein falscher Wert wird abgelehnt, und nichts ändert sich. JSON-Body oder Formularfelder. Beim HC-SR04 (<code>id: hcsr04</code>) muss der Abstand bei vollem Behälter (<code>full_dist_cm</code>) mindestens 2 cm betragen und echt kleiner sein als der Abstand bei leerem Behälter (<code>empty_dist_cm</code>). Die Warnschwelle für niedrigen Füllstand (<code>alert_percent</code>) ist eine ganze Zahl von 0 bis 100.</p>
+<h4>Anfrage-Body <small>application/json</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr>
+  <tr><td><code>sda</code></td><td>integer</td><td>SDA-GPIO, -1 zum Löschen</td></tr>
+  <tr><td><code>scl</code></td><td>integer</td><td>SCL-GPIO, -1 zum Löschen</td></tr>
+  <tr><td><code>id</code></td><td>string</td><td>Zu konfigurierende Erweiterung</td></tr>
+  <tr><td><code>enabled</code></td><td>boolean</td><td></td></tr>
+  <tr><td><i>jeder andere Name</i></td><td>string</td><td>Eine deklarierte Einstellung der Erweiterung, nach Schlüssel</td></tr>
+</table>
+</div>
+<h4>Antwort 200 <small>Aktualisierter Zustand der Erweiterungen</small></h4>
+<p>Felder: siehe <a href="#schema-extensions">Extensions</a>.</p>
+<h4>Antwort 400 <small>Ungültige Pin- oder Erweiterungskonfiguration</small></h4>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr>
+  <tr><td><code>error</code></td><td>string</td><td></td></tr>
+</table>
+</div>
+</div>
 <div class="endpoint" id="get-api-mqtt">
 <h3><span class="method get">GET</span> <code>/api/mqtt</code></h3>
 <p><b>MQTT-Einstellungen und Verbindungsstatus</b></p>
@@ -297,23 +332,24 @@
 </div>
 <div class="endpoint" id="get-api-access">
 <h3><span class="method get">GET</span> <code>/api/access</code></h3>
-<p><b>Domains, unter denen der Stick Antworten akzeptiert</b></p>
+<p><b>Domänen, unter denen der Stick antwortet, und ob er ein Passwort verlangt</b></p>
 <p>Neben seiner IP-Adresse und <code>open-firenet.local</code>, siehe „Zugriffsberechtigung“ oben.</p>
 <h4>Antwort 200 <small>Die hinzugefügten Domains</small></h4>
 <p>Felder: siehe <a href="#schema-access">Access</a>.</p>
 </div>
 <div class="endpoint" id="post-api-access">
 <h3><span class="method post">POST</span> <code>/api/access</code></h3>
-<p><b>Zusätzliche Domains festlegen</b></p>
+<p><b>Die hinzugefügten Domänen festlegen oder das Passwort ändern</b></p>
+<p>Ein weggelassenes Feld behält seinen Wert.</p>
 <h4>Anfrage-Body <small>application/json</small></h4>
-<div class="table-wrap">
-<table class="fields">
-  <tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr>
-  <tr><td><code>extra_hosts</code></td><td>string</td><td>Eine Domain pro Zeile (Kommas und Leerzeichen trennen ebenfalls); ein leerer Text entfernt alle Einträge. Ein Eintrag benötigt mindestens einen Punkt (<code>example.org</code>, nicht <code>org</code>) und deckt auch Unterdomänen ab. Maximal 8 Einträge zu je 63 Zeichen; unpassende Einträge werden ignoriert.</td></tr>
-</table>
-</div>
+<p>Felder: siehe <a href="#schema-accesschange">AccessChange</a>.</p>
+<h4>Anfrage-Body <small>application/x-www-form-urlencoded</small></h4>
+<p>Felder: siehe <a href="#schema-accesschange">AccessChange</a>.</p>
 <h4>Antwort 200 <small>Die gespeicherten Domains</small></h4>
 <p>Felder: siehe <a href="#schema-access">Access</a>.</p>
+<h4>Antwort 400 <small><code>password_too_long</code>: mehr als 64 Zeichen</small></h4>
+<h4>Antwort 403 <small><code>update_password_required</code>: ein Update-Passwort ist festgelegt und <code>current_password</code> fehlt oder ist falsch</small></h4>
+<h4>Antwort 429 <small><code>too_many_attempts</code>: 5 falsche Update-Passwörter hintereinander von dieser Adresse; <code>Retry-After</code> gibt die Wartezeit in Sekunden an</small></h4>
 </div>
 <div class="endpoint" id="get-api-display">
 <h3><span class="method get">GET</span> <code>/api/display</code></h3>
@@ -470,6 +506,14 @@
 </div>
 <h2 id="schemas">Objekte</h2>
 <p>Die mit dem Stick ausgetauschten Objekte, wie oben referenziert.</p>
+<h3 id="schema-extensions">Extensions</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr>
+  <tr><td><code>i2c</code></td><td>Objekt</td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>Liste von Objekt</td><td></td></tr>
+</table>
+</div>
 <h3 id="schema-display">Display</h3>
 <div class="table-wrap">
 <table class="fields">
@@ -515,6 +559,18 @@
   <tr><td><code>extra_hosts</code></td><td>Liste von string</td><td>Vom Besitzer hinzugefügte Domains</td></tr>
   <tr><td><code>max_extra_hosts</code></td><td>integer</td><td></td></tr>
   <tr><td><code>host</code></td><td>string</td><td>Name, an den diese Anfrage gerichtet war</td></tr>
+  <tr><td><code>password_set</code></td><td>boolean</td><td>Die Seite und die API verlangen ein Passwort (Firmware 6.0)</td></tr>
+  <tr><td><code>update_password_set</code></td><td>boolean</td><td>Drahtlose Updates verlangen ein Passwort. Solange die Seite keines hat, muss ein neues Passwort mit <code>current_password</code> kommen</td></tr>
+  <tr><td><code>restart</code></td><td>boolean</td><td>Vorhanden und true, wenn der Stick nach dieser Antwort neu startet: das Passwort wurde entfernt, während drahtlose Updates es nutzten, und diese behalten es bis zu einem Neustart</td></tr>
+</table>
+</div>
+<h3 id="schema-accesschange">AccessChange</h3>
+<div class="table-wrap">
+<table class="fields">
+  <tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr>
+  <tr><td><code>extra_hosts</code></td><td>string</td><td>Eine Domain pro Zeile (Kommas und Leerzeichen trennen ebenfalls); ein leerer Text entfernt alle Einträge. Ein Eintrag benötigt mindestens einen Punkt (<code>example.org</code>, nicht <code>org</code>) und deckt auch Unterdomänen ab. Maximal 8 Einträge zu je 63 Zeichen; unpassende Einträge werden ignoriert.</td></tr>
+  <tr><td><code>password</code></td><td>string</td><td>Neues Passwort der Seite, der API und der drahtlosen Updates; ein leerer Text entfernt es. Senden Sie es als Formularfeld, wenn es Anführungszeichen oder Backslashes enthält.</td></tr>
+  <tr><td><code>current_password</code></td><td>string</td><td>Das aktuelle Update-Passwort, nötig zusammen mit <code>password</code>, solange ein Update-Passwort festgelegt ist (mit dem Installer) und die Seite keines hat</td></tr>
 </table>
 </div>
 <h3 id="schema-health">Health</h3>
@@ -551,6 +607,7 @@
   <tr><td><code>stove</code> <span class="req">erforderlich</span></td><td><a href="#schema-stove">Stove</a></td><td></td></tr>
   <tr><td><code>sensors</code> <span class="req">erforderlich</span></td><td><a href="#schema-sensors">Sensors</a></td><td></td></tr>
   <tr><td><code>controls</code> <span class="req">erforderlich</span></td><td><a href="#schema-controlsstate">ControlsState</a></td><td></td></tr>
+  <tr><td><code>extensions</code></td><td>Objekt, jeder Name → Objekt</td><td>Registrierte Erweiterungen nach id. Die Werte des HC-SR04 sind distance_cm, fill_percent und low_level unter hcsr04.values.</td></tr>
   <tr><td><code>wifi_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>OFF</code></td><td>WLAN-Modus: AP während der Einrichtung, STA im Heim-WLAN, OFF im Ethernet-Modus ohne Notfall-Hotspot</td></tr>
   <tr><td><code>network_mode</code></td><td><code>STA</code> | <code>AP</code> | <code>ETH</code> | <code>OFF</code></td><td>Aktive Netzwerkschnittstelle; Ethernet hat Vorrang vor dem Notfall-Hotspot</td></tr>
   <tr><td><code>ethernet_enabled</code></td><td>boolean</td><td>Läuft im Ethernet-Modus, auch während der Notfall-Hotspot offen ist</td></tr>
@@ -600,7 +657,8 @@
   <tr><td><code>psram_size</code></td><td>integer</td><td>Gesamte PSRAM-Größe in Bytes (0 wenn nicht vorhanden oder deaktiviert)</td></tr>
   <tr><td><code>free_psram</code></td><td>integer</td><td>Freier PSRAM-Speicher in Bytes (0 wenn nicht vorhanden oder deaktiviert)</td></tr>
   <tr><td><code>ota_slot_bytes</code></td><td>integer</td><td>Größe der Partition in Bytes, in die ein OTA-Update geschrieben wird. Größere Firmware muss per USB installiert werden</td></tr>
-  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>Ein Passwort wird für OTA-Updates verlangt. Wird per USB über den Installer eingerichtet oder gelöscht, niemals über das Netzwerk</td></tr>
+  <tr><td><code>ota_password_set</code></td><td>boolean</td><td>Für drahtlose Updates wird ein Passwort verlangt. Es wird über USB mit dem Installer festgelegt oder entfernt, oder (Firmware 6.0) mit dem Passwort der Seite</td></tr>
+  <tr><td><code>web_password_set</code></td><td>boolean</td><td>Die Seite und die API verlangen ein Passwort (Firmware 6.0), dasselbe wie für drahtlose Updates</td></tr>
   <tr><td><code>connected</code></td><td>boolean</td><td>Identisch mit <code>version_ack</code></td></tr>
 </table>
 </div>
@@ -808,6 +866,7 @@
   <tr><td><code>build_date</code></td><td>string</td><td></td></tr>
   <tr><td><code>build_time</code></td><td>string</td><td></td></tr>
   <tr><td><code>target</code></td><td>string</td><td></td></tr>
+  <tr><td><code>auth</code></td><td>boolean</td><td>Die Seite und die API verlangen ein Passwort (Firmware 6.0). Diese Antwort selbst nie</td></tr>
 </table>
 </div>
 <h3 id="schema-updatestatus">UpdateStatus</h3>

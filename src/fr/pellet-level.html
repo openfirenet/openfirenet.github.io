@@ -1,0 +1,89 @@
+<!-- source: ed569deaa8a9 -->
+<!-- title: Capteur de niveau de pellets - Open Firenet -->
+<!-- description: Un capteur de distance VL53L0X ou HC-SR04 branché sur la clé et monté au-dessus des pellets donne le niveau du réservoir et une alerte de niveau bas. Quoi acheter, comment le brancher et le régler. -->
+<h1>Capteur de niveau de pellets</h1>
+<p class="lead">Un petit capteur de distance, monté en haut du réservoir et branché sur la clé, mesure à quelle profondeur se trouvent les pellets. La clé en tire le niveau du réservoir et une alerte de niveau bas (depuis Open Firenet 6.0). Deux capteurs sont possibles : le <a href="#vl53l0x">VL53L0X</a>, contribution d'eisi484, qui donne aussi les pellets restants, et le <a href="#hc-sr04">HC-SR04</a>, contribution de Nounours-82.</p>
+
+<h2 id="vl53l0x">VL53L0X</h2>
+
+<h3>Ce qu'il faut</h3>
+<ul>
+  <li>Une carte <b>VL53L0X</b> : la carte I2C violette courante « VL53L0X V2 », quelques euros.</li>
+  <li>Quatre fils, et une carte pour la clé sur laquelle on peut atteindre deux broches GPIO libres, <code>3.3V</code> et <code>GND</code>.</li>
+  <li>De quoi tenir le capteur en haut du réservoir, tourné vers les pellets : par exemple un petit boîtier plat imprimé en 3D sur la charnière du couvercle.</li>
+</ul>
+
+<h3>Branchement</h3>
+<table>
+  <thead><tr><th>Capteur</th><th>Clé</th></tr></thead>
+  <tbody>
+    <tr><td><code>VIN</code></td><td><code>3.3V</code></td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code></td></tr>
+    <tr><td><code>SDA</code></td><td>un GPIO libre</td></tr>
+    <tr><td><code>SCL</code></td><td>un autre GPIO libre</td></tr>
+  </tbody>
+</table>
+<p><code>GPIO1</code> et <code>XSHUT</code> du capteur restent non branchés. Notez les deux numéros de GPIO : la page les demande.</p>
+
+<h3>Réglage</h3>
+<p>Le capteur fait partie du firmware et est <b>désactivé par défaut</b>.</p>
+<ol>
+  <li>Ouvrez la page de la clé, puis <b>Clé</b> et l'onglet <b>Extensions</b>.</li>
+  <li>Sous <b>Bus I2C partagé</b>, indiquez les numéros de GPIO de <code>SDA</code> et <code>SCL</code>, puis <b>Enregistrer</b>.</li>
+  <li>Sur <b>Capteur de niveau de pellets (VL53L0X)</b>, mettez <b>Activée</b>, réglez les valeurs ci-dessous, puis <b>Enregistrer</b>.</li>
+</ol>
+<ul>
+  <li><b>Hauteur du réservoir</b> : distance entre le capteur et le fond du réservoir (cm).</li>
+  <li><b>Distance réservoir plein</b> : distance entre le capteur et les pellets quand le réservoir est plein (cm).</li>
+  <li><b>Capacité du réservoir</b> : pellets dans un réservoir plein (kg).</li>
+  <li><b>Alerte niveau bas sous</b> : le niveau (%) sous lequel l'alerte « Niveau de pellets bas » s'allume.</li>
+</ul>
+
+<h3>Ce que vous obtenez</h3>
+<p>Le capteur est lu toutes les 10 secondes, et les valeurs sont la moyenne des 5 dernières lectures. La page du poêle affiche une carte avec la distance, le niveau, les pellets restants et l'alerte.</p>
+<ul>
+  <li><b>MQTT</b> : les valeurs sont publiées, et apparaissent d'elles-mêmes dans Home Assistant quand la découverte Home Assistant est cochée. Voir <a href="mqtt.html">MQTT</a>.</li>
+  <li><b>API REST</b> : dans <code>/api/state</code> sous <code>extensions.pellet_level.values</code>, décrites dans <code>/api/extensions</code>. Voir <a href="api.html">API REST</a>.</li>
+</ul>
+<p>Si le capteur est introuvable ou si 5 lectures de suite échouent, l'onglet Extensions l'indique en panne avec la raison, et la clé réessaie plus tard d'elle-même.</p>
+<h2 id="hc-sr04">HC-SR04</h2>
+
+<h3>Ce qu'il faut</h3>
+<ul>
+  <li>Un capteur de distance à ultrasons <b>HC-SR04</b>.</li>
+  <li>Quatre fils, et une carte pour la clé sur laquelle on peut atteindre deux broches GPIO libres et <code>GND</code>.</li>
+  <li>Si la sortie <code>ECHO</code> du capteur est en 5 V : un adaptateur de niveau ou un pont diviseur, car les broches de l'ESP32-S3 acceptent 3,3 V.</li>
+</ul>
+
+<h3>Branchement</h3>
+<table>
+  <thead><tr><th>Capteur</th><th>Clé</th></tr></thead>
+  <tbody>
+    <tr><td><code>TRIG</code></td><td>un GPIO libre</td></tr>
+    <tr><td><code>ECHO</code></td><td>un autre GPIO libre, à travers l'adaptateur ou le pont diviseur s'il est en 5 V</td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code> (masse commune)</td></tr>
+  </tbody>
+</table>
+<p>Alimentez le capteur comme sa carte le demande. Notez les deux numéros de GPIO : la page les demande.</p>
+
+<h3>Réglage</h3>
+<p>Le capteur fait partie du firmware et est <b>désactivé par défaut</b>.</p>
+<ol>
+  <li>Ouvrez la page de la clé, puis <b>Clé</b> et l'onglet <b>Extensions</b>.</li>
+  <li>Sur <b>Niveau de la trémie (HC-SR04)</b>, indiquez les numéros de GPIO de <code>TRIG</code> et <code>ECHO</code>, mettez <b>Activée</b>, réglez les valeurs ci-dessous, puis <b>Enregistrer</b>.</li>
+</ol>
+<ul>
+  <li><b>Distance à vide</b> : distance entre le capteur et le fond du réservoir (cm, 400 au plus).</li>
+  <li><b>Distance à plein</b> : distance entre le capteur et les pellets quand le réservoir est plein (cm, au moins 2 et moins que la distance à vide).</li>
+  <li><b>Seuil de niveau bas</b> : le niveau (%) auquel ou sous lequel l'alerte « Niveau de pellets bas » s'allume (10 % par défaut).</li>
+</ul>
+
+<h3>Ce que vous obtenez</h3>
+<p>Le capteur est lu chaque seconde, et les valeurs sont la médiane des 7 derniers échos : un changement durable apparaît en 4 secondes environ. La page du poêle affiche la distance, le niveau (0 % à la distance à vide, 100 % à la distance à plein) et l'alerte.</p>
+<ul>
+  <li><b>MQTT</b> : les valeurs sont publiées, et apparaissent d'elles-mêmes dans Home Assistant quand la découverte Home Assistant est cochée. Voir <a href="mqtt.html">MQTT</a>.</li>
+  <li><b>API REST</b> : dans <code>/api/state</code> sous <code>extensions.hcsr04.values</code>, décrites dans <code>/api/extensions</code>. Voir <a href="api.html">API REST</a>.</li>
+</ul>
+<p>Un écho manquant ou hors plage vide aussitôt les valeurs (<code>null</code> dans l'API) ; l'écho valide suivant commence une nouvelle série.</p>
+
+<p>Une question ou un problème avec le capteur : <a href="https://github.com/openfirenet/open-firenet/issues/new/choose">ouvrez une issue</a>.</p>
