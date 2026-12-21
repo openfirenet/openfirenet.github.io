@@ -100,7 +100,7 @@
 </header>
 <main>
 <h1>API-Referenz</h1>
-<p class="lead">Alle Endpunkte des Sticks, mit Feldern, Typen, Einheiten und Wertebereichen. Erstellt aus der <a href="../openapi.yaml">OpenAPI-Beschreibung</a> der Firmware 5.4.0.</p>
+<p class="lead">Alle Endpunkte des Sticks, mit Feldern, Typen, Einheiten und Wertebereichen. Erstellt aus der <a href="../openapi.yaml">OpenAPI-Beschreibung</a> der Firmware 6.0.0.</p>
 <p>Lokale REST-API der Open-Firenet-Bridge, dem ESP32-S3, der den RIKA Firenet Stick ersetzt. Sie wird in Ihrem Netzwerk unter <code>http://open-firenet.local</code> (oder der IP-Adresse des Sticks) bereitgestellt, ohne API-Schlüssel oder Benutzerkonto.</p>
 <p>Die Einheiten sind natürlich: Temperaturen in °C, Leistung in Prozent, lesbare Betriebsart-Namen.</p>
 <p><b>Feldnamen.</b> Hier werden nur die empfohlenen Namen beschrieben, wie sie von der Home-Assistant-Integration und von MQTT verwendet werden. Aus historischen Gründen akzeptiert der Stick in Steuerbefehlen auch ältere Aliase (z. B. <code>tempRoomTarget</code> für <code>target_temperature</code> oder die Textform <code>onOff=1; heatingPower=70;</code>), und <code>GET /api/controls</code> gibt die Werte auch unter den originalen Ofenbezeichnungen und -einheiten zurück (<code>onOff</code>, <code>tempRoomTarget</code> in Zehntelgrad...). Neuer Code sollte sich nicht darauf stützen.</p>

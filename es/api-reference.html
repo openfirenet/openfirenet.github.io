@@ -100,7 +100,7 @@
 </header>
 <main>
 <h1>Referencia de la API</h1>
-<p class="lead">Todos los endpoints del pincho, con sus campos, tipos, unidades y rangos. Generada a partir de la <a href="../openapi.yaml">descripción OpenAPI</a> del firmware 5.4.0.</p>
+<p class="lead">Todos los endpoints del pincho, con sus campos, tipos, unidades y rangos. Generada a partir de la <a href="../openapi.yaml">descripción OpenAPI</a> del firmware 6.0.0.</p>
 <p>API REST local del pincho Open Firenet, el ESP32-S3 que sustituye al pincho RIKA Firenet. Se sirve en su red en la dirección <code>http://open-firenet.local</code> (o en la dirección IP del pincho), sin clave API ni cuenta.</p>
 <p>Las unidades son naturales: temperaturas en °C, potencia en porcentaje, nombres legibles de modos.</p>
 <p><b>Nombres de campos.</b> Solo se describen aquí los nombres recomendados, los que utilizan la integración de Home Assistant y MQTT. Por razones históricas, el pincho también acepta alias antiguos en los comandos (por ejemplo <code>tempRoomTarget</code> para <code>target_temperature</code>, o la forma de texto <code>onOff=1; heatingPower=70;</code>), y <code>GET /api/controls</code> devuelve también los ajustes bajo los nombres y unidades propios de la estufa (<code>onOff</code>, <code>tempRoomTarget</code> en décimas de grado...). El código nuevo no debe basarse en ellos.</p>

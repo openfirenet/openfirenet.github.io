@@ -100,7 +100,7 @@
 </header>
 <main>
 <h1>Riferimento API</h1>
-<p class="lead">Tutti gli endpoint del bridge, con relativi campi, tipi, unità e intervalli. Generato dalla <a href="../openapi.yaml">descrizione OpenAPI</a> del firmware 5.4.0.</p>
+<p class="lead">Tutti gli endpoint del bridge, con relativi campi, tipi, unità e intervalli. Generato dalla <a href="../openapi.yaml">descrizione OpenAPI</a> del firmware 6.0.0.</p>
 <p>API REST locale del bridge Open Firenet, l'ESP32-S3 che sostituisce la chiavetta RIKA Firenet. È resa disponibile sulla vostra rete all'indirizzo <code>http://open-firenet.local</code> (o all'indirizzo IP del bridge), senza chiavi API né account.</p>
 <p>Le unità sono naturali: temperature in °C, potenza in percentuale, nomi delle modalità leggibili.</p>
 <p><b>Nomi dei campi.</b> Vengono descritti qui solo i nomi raccomandati, quelli impiegati dall'integrazione Home Assistant e da MQTT. Per ragioni storiche il bridge accetta anche vecchi alias nei comandi (ad esempio <code>tempRoomTarget</code> per <code>target_temperature</code>, o la forma testo <code>onOff=1; heatingPower=70;</code>), e <code>GET /api/controls</code> restituisce le impostazioni anche con le denominazioni e unità originali della stufa (<code>onOff</code>, <code>tempRoomTarget</code> in decimi di grado...). I nuovi sviluppi non dovrebbero farvi affidamento.</p>

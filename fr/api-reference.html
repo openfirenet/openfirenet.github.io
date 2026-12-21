@@ -100,7 +100,7 @@
 </header>
 <main>
 <h1>Référence de l'API</h1>
-<p class="lead">Toutes les adresses de la clé, avec leurs champs, types, unités et plages. Générée à partir de la <a href="../openapi.yaml">description OpenAPI</a> du firmware 5.4.0.</p>
+<p class="lead">Toutes les adresses de la clé, avec leurs champs, types, unités et plages. Générée à partir de la <a href="../openapi.yaml">description OpenAPI</a> du firmware 6.0.0.</p>
 <p>API REST locale de la clé Open Firenet, l'ESP32-S3 qui remplace la clé RIKA Firenet. Elle est servie sur votre réseau à l'adresse <code>http://open-firenet.local</code> (ou à l'adresse IP de la clé), sans clé d'API ni compte.</p>
 <p>Les unités sont naturelles : températures en °C, puissance en pourcentage, noms de modes lisibles.</p>
 <p><b>Noms des champs.</b> Seuls les noms recommandés sont décrits ici, ceux qu'utilisent l'intégration Home Assistant et MQTT. Pour des raisons historiques, la clé accepte aussi d'anciens alias dans les commandes (par exemple <code>tempRoomTarget</code> pour <code>target_temperature</code>, ou la forme texte <code>onOff=1; heatingPower=70;</code>), et <code>GET /api/controls</code> renvoie aussi les réglages sous les noms et unités du poêle (<code>onOff</code>, <code>tempRoomTarget</code> en dixièmes de degré...). Un nouveau code ne doit pas s'appuyer dessus.</p>
